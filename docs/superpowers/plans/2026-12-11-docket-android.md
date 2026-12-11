@@ -442,7 +442,7 @@ jobs:
           CERTS=$("$BT/apksigner" verify --print-certs "$ASSET")
           grep -q "package: name='dev.benyamin.docket'" <<< "$BADGING"
           grep -q "versionName='${{ steps.version.outputs.name }}'" <<< "$BADGING"
-          grep -q "sdkVersion:'30'" <<< "$BADGING"
+          grep -q "minSdkVersion:'30'" <<< "$BADGING"
           grep -q "targetSdkVersion:'36'" <<< "$BADGING"
           grep -q "CN=Android Debug" <<< "$CERTS"
           if unzip -l "$ASSET" | grep -q "kotlin/"; then
@@ -492,7 +492,7 @@ jobs:
    stat -c%s "$APK"
    ```
    Expected: package `dev.benyamin.docket`, versionCode `1`, versionName
-   `0.1.0-dev`, `sdkVersion:'30'`, `targetSdkVersion:'36'`, certificate
+   `0.1.0-dev`, `minSdkVersion:'30'`, `targetSdkVersion:'36'`, certificate
    `CN=Android Debug`, zero `kotlin/` entries, size under 1,048,576 bytes.
 5. Expected: the workflow is green and the artifact is present.
 
