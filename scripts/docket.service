@@ -1,0 +1,19 @@
+[Unit]
+Description=Docket issue board
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/dev/docket
+Environment=PORT=7413
+Environment=DOCKET_DEV_ROOT=%h/dev
+Environment=DOCKET_DB=%h/dev/docket/data/docket.db
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m app
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
