@@ -23,7 +23,8 @@ write path.
 - `app/projects.py` — `~/dev` scan and project-name checks.
 - `app/static/` — `index.html`, `style.css`, `app.js`, fonts, favicon.
 - `scripts/live.sh`, `scripts/docket.service` — live process and systemd unit.
-- `skill/SKILL.md` — source for the global agent skill.
+- `skill/SKILL.md` — project copy; the live skill is synced from
+  `~/dev/benyamin-git-skills/skills/docket`.
 - `tests/` — pytest for store, projects and HTTP API.
 
 ## Contracts
