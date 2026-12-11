@@ -85,11 +85,7 @@ public final class MainActivity extends Activity {
         webView.setWebViewClient(new Client());
         webView.setWebChromeClient(new WebChromeClient());
 
-        ((Button) findViewById(R.id.retry)).setOnClickListener(v -> {
-            webView.setVisibility(View.VISIBLE);
-            offlineView.setVisibility(View.GONE);
-            loadStage(Stage.LAN);
-        });
+        ((Button) findViewById(R.id.retry)).setOnClickListener(v -> loadStage(Stage.LAN));
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -104,6 +100,8 @@ public final class MainActivity extends Activity {
         final int token = ++loadToken;
         loading = true;
         pageLoaded = false;
+        webView.setVisibility(View.INVISIBLE);
+        offlineView.setVisibility(View.GONE);
         if (watchdogTask != null) {
             watchdog.removeCallbacks(watchdogTask);
         }

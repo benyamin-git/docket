@@ -2,7 +2,8 @@ plugins {
     id("com.android.application")
 }
 
-val appVersion = (findProperty("appVersion") as String?) ?: "0.1.0"
+val appVersion = providers.gradleProperty("appVersion").get()
+val appVersionCode = providers.gradleProperty("appVersionCode").get().toInt()
 
 android {
     namespace = "dev.benyamin.docket"
@@ -12,7 +13,7 @@ android {
         applicationId = "dev.benyamin.docket"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
+        versionCode = appVersionCode
         versionName = appVersion
     }
 

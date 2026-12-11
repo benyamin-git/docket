@@ -87,6 +87,12 @@ def test_static_content_types(api):
         assert headers["Cache-Control"] == "no-cache"
 
 
+def test_app_js_exposes_android_back_hook(api):
+    status, _, body = call(api["base"], "/app.js")
+    assert status == 200
+    assert b"window.docketBack" in body
+
+
 def test_empty_list(api):
     status, _, body = call(api["base"], "/api/issues")
     assert status == 200

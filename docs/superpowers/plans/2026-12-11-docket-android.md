@@ -121,6 +121,8 @@ plugins {
 org.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8
 org.gradle.parallel=true
 org.gradle.caching=true
+appVersion=0.1.1
+appVersionCode=101
 ```
 
 `android/app/build.gradle.kts`:
@@ -130,7 +132,8 @@ plugins {
     id("com.android.application")
 }
 
-val appVersion = (findProperty("appVersion") as String?) ?: "0.1.0"
+val appVersion = providers.gradleProperty("appVersion").get()
+val appVersionCode = providers.gradleProperty("appVersionCode").get().toInt()
 
 android {
     namespace = "dev.benyamin.docket"
@@ -140,7 +143,7 @@ android {
         applicationId = "dev.benyamin.docket"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
+        versionCode = appVersionCode
         versionName = appVersion
     }
 
@@ -422,15 +425,29 @@ jobs:
         id: version
         run: |
           if [[ "${{ github.ref_type }}" == "tag" ]]; then
-            echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-            echo "asset=docket-${GITHUB_REF_NAME}-android.apk" >> "$GITHUB_OUTPUT"
+            if [[ ! "$GITHUB_REF_NAME" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+              echo "release tag must be vX.Y.Z" >&2
+              exit 1
+            fi
+            name="${GITHUB_REF_NAME#v}"
+            code=$((10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]}))
+            asset="docket-${GITHUB_REF_NAME}-android.apk"
           else
-            echo "name=0.1.0-dev" >> "$GITHUB_OUTPUT"
-            echo "asset=docket-0.1.0-dev-android.apk" >> "$GITHUB_OUTPUT"
+            base=$(sed -n 's/^appVersion=//p' gradle.properties)
+            code=$(sed -n 's/^appVersionCode=//p' gradle.properties)
+            if [[ -z "$base" || ! "$code" =~ ^[0-9]+$ ]]; then
+              echo "appVersion and appVersionCode must be set in gradle.properties" >&2
+              exit 1
+            fi
+            name="${base}-dev"
+            asset="docket-${name}-android.apk"
           fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug -PappVersion="${{ steps.version.outputs.name }}" --no-daemon
+        run: ./gradlew :app:assembleDebug -PappVersion="${{ steps.version.outputs.name }}" -PappVersionCode="${{ steps.version.outputs.code }}" --no-daemon
 
       - name: Copy and verify APK
         run: |
@@ -441,11 +458,12 @@ jobs:
           BADGING=$("$BT/aapt2" dump badging "$ASSET")
           CERTS=$("$BT/apksigner" verify --print-certs "$ASSET")
           grep -q "package: name='dev.benyamin.docket'" <<< "$BADGING"
+          grep -q "versionCode='${{ steps.version.outputs.code }}'" <<< "$BADGING"
           grep -q "versionName='${{ steps.version.outputs.name }}'" <<< "$BADGING"
           grep -q "minSdkVersion:'30'" <<< "$BADGING"
           grep -q "targetSdkVersion:'36'" <<< "$BADGING"
           grep -q "CN=Android Debug" <<< "$CERTS"
-          if unzip -l "$ASSET" | grep -q "kotlin/"; then
+          if unzip -l "$ASSET" | grep "kotlin/" > /dev/null; then
             echo "Kotlin classes found in a Java-only APK" >&2
             exit 1
           fi
@@ -570,8 +588,8 @@ leaving the app, with no visual change.
   - URLs and the LAN → tailnet → offline behavior.
   - Build via CI (`gh workflow run android.yml`), artifact download, and the
     local-build warning.
-  - Release steps: bump versionName/versionCode, commit, tag `vX.Y.Z`, push the
-    tag; the workflow creates the release.
+  - Release steps: tag `vX.Y.Z`, push the tag; the workflow derives
+    versionName/versionCode and creates the release.
   - Keystore note: committed debug key, alias/password, never regenerate.
   - Install and troubleshooting: BRAVE unknown apps, cleartext config,
     Tailscale fallback, IP changes.

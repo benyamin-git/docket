@@ -5,7 +5,8 @@ bundles no browser engine, AndroidX, Kotlin or Compose: the board, fonts and
 dialogs are the live web UI from the docket server.
 
 - Package `dev.benyamin.docket`, label `docket`
-- versionName `0.1.0`, versionCode `1`
+- Version from the release tag: `vX.Y.Z` → versionName `X.Y.Z`,
+  versionCode `X*10000+Y*100+Z`; manual runs use `android/gradle.properties`
 - minSdk 30, targetSdk 36
 - Java 17 source, AGP 9.5.3, Gradle 9.6.1, JDK 21
 
@@ -30,8 +31,9 @@ gh run list --workflow android.yml --limit 1
 gh run download <run-id> -n docket-apk -D /tmp/docket-apk
 ```
 
-A manual run writes `docket-0.1.0-dev-android.apk` and reports the version as
-`0.1.0-dev`. Android Gradle builds run in CI, not on the dev host by default; a
+A manual run writes `docket-<version>-dev-android.apk` and reports the version as
+`<version>-dev`, using `appVersion` from `android/gradle.properties` (currently
+`0.1.1`). Android Gradle builds run in CI, not on the dev host by default; a
 local build needs explicit approval.
 
 The workflow compiles `:app:assembleDebug`, copies the APK to the versioned
@@ -40,21 +42,20 @@ classes, uploads the artifact, and on a tag publishes the GitHub release.
 
 ## Release
 
-1. Bump `versionName` and `versionCode` in `android/app/build.gradle.kts` and
-   commit.
-2. Tag and push:
+1. Tag and push:
 
    ```bash
    git tag vX.Y.Z
    git push origin vX.Y.Z
    ```
 
-3. The `android` workflow builds, verifies and publishes
+2. The `android` workflow builds, verifies and publishes
    `docket-vX.Y.Z-android.apk` on the tag.
 
-The workflow derives the APK version from the tag (`-PappVersion`), so the tag,
-the APK and the asset name stay aligned. For a fix after a published release,
-prefer a new patch version over rewriting the tag.
+The workflow derives the APK versionName, versionCode and asset name from the
+tag (`-PappVersion`, `-PappVersionCode`), so the tag and the APK stay aligned.
+`android/gradle.properties` only affects manual runs. For a fix after a
+published release, prefer a new patch version over rewriting the tag.
 
 ## Signing
 

@@ -53,7 +53,8 @@ write path.
   picker lists every current `~/dev` directory, plus the issue's own project
   when editing one whose directory was removed.
 - Android: package `dev.benyamin.docket`, label `docket`, versionName and
-  versionCode in `android/app/build.gradle.kts`. Loads
+  versionCode from the release tag (`vX.Y.Z`), or from `android/gradle.properties`
+  for manual runs. Loads
   `http://192.168.1.100:7413/`, then `http://100.66.26.83:7413/`, then a native
   offline screen; the URLs are constants in `MainActivity`.
 - `window.docketBack()` in `app/static/app.js` returns `true` when it closed the
@@ -78,7 +79,7 @@ git tag vX.Y.Z && git push origin vX.Y.Z       # tag builds and publishes
 
 Android Gradle builds run in GitHub Actions, not locally by default; a local
 Android build needs explicit approval. The tag workflow derives the APK
-versionName and asset name from `vX.Y.Z`.
+versionName, versionCode and asset name from `vX.Y.Z`.
 
 Do not create real issues in automated tests; use a temporary `DOCKET_DB` and
 `DOCKET_DEV_ROOT`. Do not edit `data/docket.db` directly. `data/` and

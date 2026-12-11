@@ -130,6 +130,7 @@ authentication, and packaging non-goals remain unchanged.
 | D40 | The app declares only the `INTERNET` permission; no analytics, storage or media permissions | The wrapper needs nothing else | assumed | recommendation |
 | D41 | The app does not lock orientation; both orientations are allowed | The web layout is responsive and rotation is tested | assumed | recommendation |
 | D42 | The wrapper has no authentication of its own; it relies on the LAN/tailnet reachability of the existing no-auth server | Matches the original security model | assumed | recommendation |
+| D43 | Release builds derive versionName and versionCode from the tag (`X.Y.Z` → `X*10000+Y*100+Z`); manual runs read `appVersion`/`appVersionCode` from `android/gradle.properties` | Makes the CI version check meaningful and prevents a stale versionCode update | amendment | recommendation |
 
 ## Architecture
 
@@ -223,8 +224,9 @@ fonts, dialogs and project picker are exactly the current web version.
   `workflow_dispatch`.
 - `ubuntu-24.04`, Temurin JDK 21, Gradle 9.6.1 via the wrapper, preinstalled
   Android SDK 36.
-- Builds `:app:assembleDebug` with `-PappVersion` derived from the tag (or
-  `0.1.0-dev` for manual runs), signs with the committed debug keystore, copies
+- Builds `:app:assembleDebug` with `-PappVersion` and `-PappVersionCode`
+  derived from the tag (or `appVersion`/`appVersionCode` for manual runs),
+  signs with the committed debug keystore, copies
   the APK to the versioned asset name, verifies package/version/SDK/signature
   and Kotlin-class absence, uploads the artifact, and on a tag creates the
   GitHub release.
