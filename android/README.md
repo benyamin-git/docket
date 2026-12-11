@@ -12,13 +12,11 @@ dialogs are the live web UI from the docket server.
 
 ## URLs and failure behavior
 
-1. `http://192.168.1.100:7413/` — home LAN.
-2. `http://100.66.26.83:7413/` — tailnet, used when the LAN does not answer.
-3. A native "Can't reach docket" screen with Retry when neither answers.
-
-Each attempt has a 10 second timeout, and Retry starts again at the LAN URL.
-Tailscale is only needed for the fallback. Android back closes the editor, then
-the project menu, then exits.
+On launch and Retry, the app probes both `/healthz` endpoints in parallel
+(2-second connect/read timeout) and loads the first that answers. The page load
+has a 10-second watchdog. If neither answers, a native "Can't reach docket"
+screen appears with Retry. Tailscale is only needed for the tailnet endpoint.
+Android back closes the editor, then the project menu, then exits.
 
 ## Build
 
@@ -33,7 +31,7 @@ gh run download <run-id> -n docket-apk -D /tmp/docket-apk
 
 A manual run writes `docket-<version>-dev-android.apk` and reports the version as
 `<version>-dev`, using `appVersion` from `android/gradle.properties` (currently
-`0.1.1`). Android Gradle builds run in CI, not on the dev host by default; a
+`0.1.2`). Android Gradle builds run in CI, not on the dev host by default; a
 local build needs explicit approval.
 
 The workflow compiles `:app:assembleDebug`, copies the APK to the versioned

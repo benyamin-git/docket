@@ -24,25 +24,31 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.window.OnBackInvokedDispatcher;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public final class MainActivity extends Activity {
     private static final String LAN_URL = "http://192.168.1.100:7413/";
     private static final String TAILNET_URL = "http://100.66.26.83:7413/";
+    private static final int PROBE_TIMEOUT_MS = 2_000;
     private static final long LOAD_TIMEOUT_MS = 10_000L;
     private static final String BACK_JS =
             "(function(){try{return window.docketBack ? window.docketBack() : false;}catch(e){return false;}})()";
     private static final String FOCUS_JS = "window.dispatchEvent(new Event('focus'))";
 
-    private enum Stage { LAN, TAILNET }
-
     private WebView webView;
     private View offlineView;
     private View root;
     private final Handler watchdog = new Handler(Looper.getMainLooper());
+    private final ExecutorService probeExecutor = Executors.newCachedThreadPool();
     private Runnable watchdogTask;
-    private Stage currentStage = Stage.LAN;
+    private String currentUrl;
     private boolean loading;
     private boolean pageLoaded;
     private int loadToken;
+    private int probeToken;
+    private boolean probeResolved;
+    private int probesPending;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,49 +91,77 @@ public final class MainActivity extends Activity {
         webView.setWebViewClient(new Client());
         webView.setWebChromeClient(new WebChromeClient());
 
-        ((Button) findViewById(R.id.retry)).setOnClickListener(v -> loadStage(Stage.LAN));
+        ((Button) findViewById(R.id.retry)).setOnClickListener(v -> startRace());
 
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         }
 
-        loadStage(Stage.LAN);
+        startRace();
     }
 
-    private void loadStage(Stage stage) {
-        currentStage = stage;
-        final int token = ++loadToken;
+    private void startRace() {
+        final int token = ++probeToken;
+        probeResolved = false;
+        probesPending = 2;
         loading = true;
         pageLoaded = false;
+        currentUrl = null;
+        loadToken++;
         webView.setVisibility(View.INVISIBLE);
         offlineView.setVisibility(View.GONE);
         if (watchdogTask != null) {
             watchdog.removeCallbacks(watchdogTask);
+            watchdogTask = null;
         }
+        probe(token, LAN_URL);
+        probe(token, TAILNET_URL);
+    }
+
+    private void probe(int token, String baseUrl) {
+        probeExecutor.execute(() -> {
+            boolean reachable = EndpointProbe.reachable(baseUrl + "healthz", PROBE_TIMEOUT_MS);
+            runOnUiThread(() -> onProbeResult(token, baseUrl, reachable));
+        });
+    }
+
+    private void onProbeResult(int token, String baseUrl, boolean reachable) {
+        if (token != probeToken || probeResolved || isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (reachable) {
+            probeResolved = true;
+            loadPage(baseUrl);
+        } else if (--probesPending == 0) {
+            showOffline();
+        }
+    }
+
+    private void loadPage(String url) {
+        currentUrl = url;
+        final int token = ++loadToken;
+        loading = true;
+        pageLoaded = false;
         watchdogTask = () -> {
             if (token == loadToken && loading) {
                 webView.stopLoading();
-                advance();
+                showOffline();
             }
         };
         watchdog.postDelayed(watchdogTask, LOAD_TIMEOUT_MS);
-        webView.loadUrl(currentUrl());
+        webView.loadUrl(url);
     }
 
-    private void advance() {
-        if (currentStage == Stage.LAN) {
-            loadStage(Stage.TAILNET);
-            return;
-        }
+    private void showOffline() {
         loading = false;
         pageLoaded = false;
+        if (watchdogTask != null) {
+            watchdog.removeCallbacks(watchdogTask);
+            watchdogTask = null;
+        }
         webView.setVisibility(View.GONE);
         offlineView.setVisibility(View.VISIBLE);
-    }
-
-    private String currentUrl() {
-        return currentStage == Stage.LAN ? LAN_URL : TAILNET_URL;
     }
 
     private void handleBack() {
@@ -167,6 +201,7 @@ public final class MainActivity extends Activity {
         if (watchdogTask != null) {
             watchdog.removeCallbacks(watchdogTask);
         }
+        probeExecutor.shutdownNow();
         webView.destroy();
         super.onDestroy();
     }
@@ -188,13 +223,14 @@ public final class MainActivity extends Activity {
     private final class Client extends WebViewClient {
         @Override
         public void onPageFinished(WebView view, String url) {
-            if (!loading || !currentUrl().equals(url)) {
+            if (!loading || !url.equals(currentUrl)) {
                 return;
             }
             loading = false;
             pageLoaded = true;
             if (watchdogTask != null) {
                 watchdog.removeCallbacks(watchdogTask);
+                watchdogTask = null;
             }
             view.clearHistory();
             offlineView.setVisibility(View.GONE);
@@ -206,14 +242,10 @@ public final class MainActivity extends Activity {
             if (!request.isForMainFrame()) {
                 return;
             }
-            if (!loading || !currentUrl().equals(request.getUrl().toString())) {
+            if (!loading || !request.getUrl().toString().equals(currentUrl)) {
                 return;
             }
-            loading = false;
-            if (watchdogTask != null) {
-                watchdog.removeCallbacks(watchdogTask);
-            }
-            advance();
+            showOffline();
         }
 
         @Override

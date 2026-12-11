@@ -86,11 +86,11 @@ Assets are named `docket-vX.Y.Z-android.apk`; the first is
 2. Download the APK.
 3. Allow Brave to install unknown apps when prompted, then install.
 
-At launch it tries the LAN URL `http://192.168.1.100:7413/` first, falls back
-to `http://100.66.26.83:7413/` when Tailscale is on, and shows a native
-"Can't reach docket" screen with Retry when neither answers. Tailscale is not
-needed at home. See [android/README.md](android/README.md) for build and
-release details.
+At launch it probes both `http://192.168.1.100:7413/` (LAN) and
+`http://100.66.26.83:7413/` (tailnet) in parallel and loads the first that
+answers. A native "Can't reach docket" screen with Retry appears when neither
+answers. Tailscale is not needed at home. See
+[android/README.md](android/README.md) for build and release details.
 
 ## API
 

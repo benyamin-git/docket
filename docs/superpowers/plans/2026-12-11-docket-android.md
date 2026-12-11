@@ -4,6 +4,10 @@
 **Date:** 2026-12-11
 **Status:** Ready to execute
 
+> **Post-release amendment (v0.1.2):** the sequential LAN → tailnet flow in
+> Task 1 was replaced by the parallel `/healthz` probe in spec D44. The bullets
+> below record the original v0.1.0 implementation.
+
 ## Global constraints
 
 Copied from the spec; do not deviate without asking.

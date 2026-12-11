@@ -54,9 +54,9 @@ write path.
   when editing one whose directory was removed.
 - Android: package `dev.benyamin.docket`, label `docket`, versionName and
   versionCode from the release tag (`vX.Y.Z`), or from `android/gradle.properties`
-  for manual runs. Loads
-  `http://192.168.1.100:7413/`, then `http://100.66.26.83:7413/`, then a native
-  offline screen; the URLs are constants in `MainActivity`.
+  for manual runs. Probes `http://192.168.1.100:7413/` and
+  `http://100.66.26.83:7413/` in parallel and loads the first that answers,
+  then a native offline screen; the URLs are constants in `MainActivity`.
 - `window.docketBack()` in `app/static/app.js` returns `true` when it closed the
   editor or project menu; the wrapper calls it from the back button.
 - `android/debug.keystore` is committed (alias `androiddebugkey`, store and key

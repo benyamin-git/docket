@@ -10,11 +10,11 @@ is a browser tab. This feature adds a small installable Android app for the
 Galaxy S25 FE that opens the same board in a full-screen system WebView: no
 bundled browser engine, no duplicate UI, no Python server changes and only one
 additive web hook. The app loads the existing page from
-`http://192.168.1.100:7413/` on the home LAN, falls back to
-`http://100.66.26.83:7413/` when the LAN is unreachable and Tailscale is on, and
-shows a native offline screen when neither is reachable. It works without
-Tailscale, keeps the exact current web rendering, and is built and released by
-GitHub Actions as a versioned APK.
+`http://192.168.1.100:7413/` on the home LAN and
+`http://100.66.26.83:7413/` on Tailscale. It probes both in parallel and loads
+the first that answers, and shows a native offline screen when neither is
+reachable. It works without Tailscale, keeps the exact current web rendering,
+and is built and released by GitHub Actions as a versioned APK.
 
 The wrapper is a companion, not a replacement: the HTTP API, SQLite store,
 systemd unit, port `7413`, dashboard entry and browser UI are untouched.
@@ -33,7 +33,7 @@ systemd unit, port `7413`, dashboard entry and browser UI are untouched.
 4. With Tailscale off and the phone on the home LAN, the app loads
    `http://192.168.1.100:7413/`; with the LAN unreachable and Tailscale on, it
    loads `http://100.66.26.83:7413/`; with both unreachable it shows the native
-   offline screen and Retry returns to the LAN attempt.
+   offline screen and Retry reruns the check.
 5. Android back closes an open editor first, then an open project menu, then
    exits; returning to the app refetches issues without a full reload;
    rotation preserves the page and scroll state; the keyboard never covers the
@@ -54,7 +54,7 @@ systemd unit, port `7413`, dashboard entry and browser UI are untouched.
   system `WebView`, a native offline view, resources and an adaptive icon.
 - Java 17 source, no AndroidX, no Kotlin, no Compose, no bundled WebView or
   cross-platform wrapper framework.
-- LAN-first loading with a tailnet fallback and a native offline screen.
+- Parallel LAN/tailnet probing with a native offline screen.
 - An invisible web back hook in `app/static/app.js`.
 - A GitHub Actions workflow that builds a debug-signed APK on `v*` tags and
   manual dispatch, verifies it, uploads it, and publishes a GitHub release on
@@ -131,6 +131,7 @@ authentication, and packaging non-goals remain unchanged.
 | D41 | The app does not lock orientation; both orientations are allowed | The web layout is responsive and rotation is tested | assumed | recommendation |
 | D42 | The wrapper has no authentication of its own; it relies on the LAN/tailnet reachability of the existing no-auth server | Matches the original security model | assumed | recommendation |
 | D43 | Release builds derive versionName and versionCode from the tag (`X.Y.Z` → `X*10000+Y*100+Z`); manual runs read `appVersion`/`appVersionCode` from `android/gradle.properties` | Makes the CI version check meaningful and prevents a stale versionCode update | amendment | recommendation |
+| D44 | Probe both docket hosts in parallel (`/healthz`, 2 s connect/read timeout) and load the first that answers; the page keeps a 10 s watchdog | The sequential LAN-first fallback took 10–20 s on Tailscale; the race makes a Tailscale-only launch about a second and offline detection about 2–4 s | amendment | user |
 
 ## Architecture
 
@@ -141,8 +142,8 @@ Galaxy S25 FE
 └── docket APK (debug, dev.benyamin.docket)
     └── MainActivity (Java, framework only)
         ├── WebView (Android system engine, nothing bundled)
-        │   ├── LAN      http://192.168.1.100:7413/
-        │   └── fallback http://100.66.26.83:7413/
+        │   ├── LAN     http://192.168.1.100:7413/
+        │   └── tailnet http://100.66.26.83:7413/
         ├── Offline view (native, black, Retry)
         └── Back hook → window.docketBack() in app.js
 
@@ -173,15 +174,15 @@ fonts, dialogs and project picker are exactly the current web version.
 
 ### Load and failure flow
 
-1. `MainActivity` shows the WebView and loads `LAN_URL`.
-2. A 10-second watchdog runs. `onPageFinished` cancels it and clears history so
-   a failed attempt cannot become a back entry.
-3. A main-frame network error or watchdog timeout advances the state machine:
-   LAN → tailnet → offline.
-4. The tailnet attempt is only useful when Tailscale is on; when it fails the
-   native offline view replaces the WebView.
-5. Retry resets the state to LAN, shows the WebView and loads again.
-6. Non-network HTTP errors (for example an API 500) are left to the page, which
+1. `MainActivity` probes `LAN_URL + "healthz"` and `TAILNET_URL + "healthz"` in
+   parallel with a 2-second connect/read timeout, showing a black window.
+2. The first probe that answers 200 wins and the WebView loads that base URL. A
+   10-second watchdog covers the page load; `onPageFinished` cancels it and
+   clears history so a failed attempt cannot become a back entry.
+3. If both probes fail, the native offline view replaces the WebView. If the
+   chosen page fails after its probe, the offline view appears immediately.
+4. Retry reruns the race.
+5. Non-network HTTP errors (for example an API 500) are left to the page, which
    already renders its own inline error panel.
 
 ### Android behavior
@@ -243,7 +244,7 @@ fonts, dialogs and project picker are exactly the current web version.
 | The private release needs a GitHub login on the phone | Log into GitHub in Brave before downloading; document it |
 | Play Protect warns about a debug app | Allow the install; the APK is debug-signed by design |
 | WebView inset/keyboard behavior differs on Android 15/16 | Manual checklist on the S25 FE before calling the release done |
-| Tailnet fallback waits when Tailscale is off | 10-second watchdog; the offline screen appears within two attempts |
+| Tailnet fallback waits when Tailscale is off | Parallel probe; the LAN endpoint wins without waiting, and the offline screen appears when neither answers |
 | Private Actions minutes | Tag and manual triggers only; no PR builds |
 | The web back hook breaks the browser UI | It only adds a global function; revert task 2 if needed |
 
@@ -260,7 +261,7 @@ same keystore rather than rewriting a published tag.
 - The phone must be able to open GitHub in Brave, log in, and allow installing
   unknown apps.
 - The docket service on `7413` must be running for manual verification.
-- Tailscale is only needed to test the fallback, not to run the app at home.
+- Tailscale is only needed for the tailnet endpoint, not to run the app at home.
 - The CI workflow must exist and be green before the `v0.1.0` tag is pushed.
 
 ## Open questions
