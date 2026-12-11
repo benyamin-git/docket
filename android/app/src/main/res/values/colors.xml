@@ -1,0 +1,7 @@
+<resources>
+    <color name="docket_black">#000000</color>
+    <color name="docket_blue">#7daeec</color>
+    <color name="docket_ink">#00284a</color>
+    <color name="docket_text">#e7e7e7</color>
+    <color name="docket_text_2">#a5a5a5</color>
+</resources>

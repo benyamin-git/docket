@@ -1,0 +1,77 @@
+name: android
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Resolve version
+        id: version
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+            echo "asset=docket-${GITHUB_REF_NAME}-android.apk" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=0.1.0-dev" >> "$GITHUB_OUTPUT"
+            echo "asset=docket-0.1.0-dev-android.apk" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug -PappVersion="${{ steps.version.outputs.name }}" --no-daemon
+
+      - name: Copy and verify APK
+        run: |
+          set -euo pipefail
+          ASSET="${{ steps.version.outputs.asset }}"
+          cp app/build/outputs/apk/debug/app-debug.apk "$ASSET"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          BADGING=$("$BT/aapt2" dump badging "$ASSET")
+          CERTS=$("$BT/apksigner" verify --print-certs "$ASSET")
+          grep -q "package: name='dev.benyamin.docket'" <<< "$BADGING"
+          grep -q "versionName='${{ steps.version.outputs.name }}'" <<< "$BADGING"
+          grep -q "sdkVersion:'30'" <<< "$BADGING"
+          grep -q "targetSdkVersion:'36'" <<< "$BADGING"
+          grep -q "CN=Android Debug" <<< "$CERTS"
+          if unzip -l "$ASSET" | grep "kotlin/" > /dev/null; then
+            echo "Kotlin classes found in a Java-only APK" >&2
+            exit 1
+          fi
+          test "$(stat -c%s "$ASSET")" -lt 1048576
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docket-apk
+          path: android/${{ steps.version.outputs.asset }}
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "${{ steps.version.outputs.asset }}" \
+            --title "docket $GITHUB_REF_NAME" \
+            --generate-notes
