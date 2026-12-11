@@ -1,8 +1,10 @@
+import http.client
 import json
 import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 import pytest
@@ -317,3 +319,42 @@ def test_human_age_buckets():
     assert server.human_age((now - timedelta(weeks=2)).strftime("%Y-%m-%dT%H:%M:%SZ")) == "2w"
     old = server.human_age((now - timedelta(days=400)).strftime("%Y-%m-%dT%H:%M:%SZ"))
     assert old[0].isupper() and str(now.year - 1) in old
+
+
+def test_error_response_drains_body_and_keeps_connection(api):
+    parsed = urlsplit(api["base"])
+    conn = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=5)
+    try:
+        conn.request(
+            "PUT",
+            "/api/issues",
+            body=b'{"text":"zzz"}',
+            headers={"Content-Type": "application/json"},
+        )
+        response = conn.getresponse()
+        assert response.status == 405
+        assert response.read()
+
+        conn.request("GET", "/healthz")
+        response = conn.getresponse()
+        assert response.status == 200
+        assert response.read() == b'{"ok": true}'
+    finally:
+        conn.close()
+
+
+def test_head_error_has_no_body(api):
+    parsed = urlsplit(api["base"])
+    conn = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=5)
+    try:
+        conn.request("HEAD", "/api/nope")
+        response = conn.getresponse()
+        assert response.status == 404
+        assert response.read() == b""
+
+        conn.request("GET", "/healthz")
+        response = conn.getresponse()
+        assert response.status == 200
+        assert response.read() == b'{"ok": true}'
+    finally:
+        conn.close()

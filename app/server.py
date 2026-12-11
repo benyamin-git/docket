@@ -130,6 +130,8 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlsplit(self.path)
         path = parsed.path
         query = parse_qs(parsed.query)
+        self._head_only = method == "HEAD"
+        self._body_consumed = False
         try:
             if path == "/healthz":
                 if method in ("GET", "HEAD"):
@@ -168,10 +170,13 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 raise _HTTPError(404, "Not found.", plain=True)
         except _HTTPError as error:
+            self._drain_body()
             if error.plain:
-                self._plain(error.status, error.message + "\n")
+                self._plain(error.status, error.message + "\n", head=self._head_only)
             else:
-                self._json(error.status, {"error": error.message})
+                self._json(
+                    error.status, {"error": error.message}, head=self._head_only
+                )
         except (BrokenPipeError, ConnectionResetError):
             pass
         except Exception:
@@ -197,6 +202,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         if cache:
             self.send_header("Cache-Control", "no-cache")
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
         if not head and body:
             self.wfile.write(body)
@@ -205,8 +212,8 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self._send(status, body, "application/json; charset=utf-8", head=head, cache=True)
 
-    def _plain(self, status: int, text: str):
-        self._send(status, text.encode("utf-8"), "text/plain; charset=utf-8")
+    def _plain(self, status: int, text: str, *, head: bool = False):
+        self._send(status, text.encode("utf-8"), "text/plain; charset=utf-8", head=head)
 
     def _text(self, text: str):
         self._send(200, text.encode("utf-8"), "text/plain; charset=utf-8", cache=True)
@@ -229,6 +236,29 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------- requests ----------
 
+    def _drain_body(self):
+        """Consume an unread request body so keep-alive stays in sync."""
+        if getattr(self, "_body_consumed", False) or self.close_connection:
+            return
+        length = self.headers.get("Content-Length")
+        if length is None:
+            return
+        try:
+            size = int(length)
+        except ValueError:
+            self.close_connection = True
+            return
+        if size <= 0:
+            return
+        if size > MAX_BODY:
+            self.close_connection = True
+            return
+        try:
+            self.rfile.read(size)
+            self._body_consumed = True
+        except OSError:
+            self.close_connection = True
+
     def _read_json(self) -> dict:
         length = self.headers.get("Content-Length")
         if length is None:
@@ -243,6 +273,7 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             raise _HTTPError(400, "Request body is too large.")
         raw = self.rfile.read(size)
+        self._body_consumed = True
         if not raw:
             raise _HTTPError(400, "Request body must be a JSON object.")
         try:

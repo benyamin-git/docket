@@ -41,6 +41,10 @@
 /* ---------- shared ---------- */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 html, body { margin: 0; padding: 0; }
 html { background: var(--bg); }
 body {
@@ -291,6 +295,7 @@ select.input {
 #editor[open] { display: flex; flex-direction: column; gap: 16px; }
 #editor::backdrop { background: var(--scrim); }
 #editor-form { display: flex; flex-direction: column; gap: 16px; }
+.sheet-handle { display: none; }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dialog-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -355,6 +360,18 @@ select.input {
     border-radius: 16px 16px 0 0;
     border-inline: 0; border-bottom: 0;
   }
+  .sheet-handle {
+    display: block; width: 36px; height: 4px; border-radius: 999px;
+    background: var(--outline-variant); margin: 4px auto 8px;
+  }
+  #editor-foot { display: grid; grid-template-columns: 1fr; gap: 0; }
+  #editor-foot > span { display: none; }
+  #editor-foot .btn-row {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    gap: 8px; width: 100%;
+  }
+  #editor-foot .btn { width: 100%; }
+  .menu-row { min-height: 48px; }
   .dialog-foot {
     position: sticky; bottom: 0;
     background: var(--surface-4); padding-top: 12px;

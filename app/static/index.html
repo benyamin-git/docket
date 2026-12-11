@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <h1 class="visually-hidden">docket issues</h1>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
@@ -72,6 +73,7 @@
   </button>
 
   <dialog id="editor" aria-labelledby="editor-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
     <div class="dialog-head">
       <h2 class="t-title" id="editor-title">New issue</h2>
       <button id="editor-close" class="icon-btn" type="button" aria-label="Close">
@@ -82,7 +84,7 @@
     <form id="editor-form" novalidate>
       <div class="field">
         <label class="field-label" for="issue-text">Issue text</label>
-        <textarea id="issue-text" class="input" rows="4" maxlength="5000"
+        <textarea id="issue-text" class="input" rows="4" maxlength="5000" dir="auto"
                   placeholder="A bug, an idea, something to change later…"></textarea>
         <span id="text-count" class="text-count" aria-live="polite" hidden></span>
       </div>
@@ -147,7 +149,7 @@
       <p class="card-text" dir="auto"></p>
       <footer class="card-foot">
         <span class="chip chip-project"><span class="label"></span></span>
-        <span class="t-micro muted time"></span>
+        <time class="t-micro muted time"></time>
         <button class="icon-btn" type="button" aria-label="Edit issue">
           <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
         </button>

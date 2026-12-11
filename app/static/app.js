@@ -63,6 +63,14 @@ function totalOpen() {
   return state.projectsWithIssues.reduce((sum, project) => sum + project.open, 0);
 }
 
+function setVisibleCount(count) {
+  els.visibleCount.textContent = String(count);
+  els.visibleCount.setAttribute(
+    "aria-label",
+    `${count} ${count === 1 ? "issue" : "issues"} shown`,
+  );
+}
+
 function readLastProject() {
   try {
     return window.localStorage.getItem(LAST_PROJECT_KEY);
@@ -118,7 +126,7 @@ function statusPanel(title, copy, { error = false } = {}) {
 
 function renderBoard() {
   els.openCount.textContent = `${totalOpen()} open`;
-  els.visibleCount.textContent = String(state.issues.length);
+  setVisibleCount(state.issues.length);
   els.filterLabel.textContent = state.project || "All projects";
   els.settledToggle.checked = state.settled;
 
@@ -135,10 +143,12 @@ function renderBoard() {
     card.querySelector(".chip-project .label").textContent = issue.project;
     const time = card.querySelector(".time");
     time.textContent = formatAge(issue.created_at);
+    time.dateTime = issue.created_at;
     time.title = new Date(issue.created_at).toLocaleString();
-    card
-      .querySelector(".icon-btn")
-      .addEventListener("click", () => openEditor(issue));
+    const edit = card.querySelector(".icon-btn");
+    const excerpt = issue.text.replace(/\s+/g, " ").slice(0, 60);
+    edit.setAttribute("aria-label", `Edit issue: ${issue.project} — ${excerpt}`);
+    edit.addEventListener("click", () => openEditor(issue));
     els.grid.append(card);
   }
 
@@ -272,7 +282,7 @@ async function refresh({ silent = false } = {}) {
   } catch {
     if (token !== state.refreshToken) return;
     els.grid.replaceChildren();
-    els.visibleCount.textContent = "0";
+    setVisibleCount(0);
     const panel = statusPanel(
       "Could not load issues",
       "Check that docket is running, then try again.",
@@ -434,6 +444,7 @@ async function deleteIssue() {
       return;
     }
     closeEditor();
+    els.fab.focus();
   } catch {
     showError("Could not reach docket. Try again.");
   } finally {
