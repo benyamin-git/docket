@@ -22,6 +22,9 @@ write path.
 - `app/store.py` — schema, validation, issue CRUD, project counts.
 - `app/projects.py` — `~/dev` scan and project-name checks.
 - `app/static/` — `index.html`, `style.css`, `app.js`, fonts, favicon.
+- `android/` — Java system-WebView wrapper; `android/README.md` covers build,
+  install and release.
+- `.github/workflows/android.yml` — debug APK build; `v*` tags publish a release.
 - `scripts/live.sh`, `scripts/docket.service` — live process and systemd unit.
 - `skill/SKILL.md` — project copy; the live skill is synced from
   `~/dev/benyamin-git-skills/skills/docket`.
@@ -49,6 +52,15 @@ write path.
 - The filter lists projects with issues (open count first); the add/edit
   picker lists every current `~/dev` directory, plus the issue's own project
   when editing one whose directory was removed.
+- Android: package `dev.benyamin.docket`, label `docket`, versionName and
+  versionCode in `android/app/build.gradle.kts`. Loads
+  `http://192.168.1.100:7413/`, then `http://100.66.26.83:7413/`, then a native
+  offline screen; the URLs are constants in `MainActivity`.
+- `window.docketBack()` in `app/static/app.js` returns `true` when it closed the
+  editor or project menu; the wrapper calls it from the back button.
+- `android/debug.keystore` is committed (alias `androiddebugkey`, store and key
+  password `android`); never regenerate it, or updates need an uninstall.
+  Release assets are named `docket-vX.Y.Z-android.apk`.
 
 ## Commands
 
@@ -59,7 +71,14 @@ cp scripts/docket.service ~/.config/systemd/user/docket.service
 systemctl --user daemon-reload && systemctl --user enable --now docket.service
 systemctl --user status docket.service --no-pager
 journalctl --user -u docket -f
+gh workflow run android.yml --ref master      # manual APK build, no release
+gh run download <run-id> -n docket-apk -D /tmp/docket-apk
+git tag vX.Y.Z && git push origin vX.Y.Z       # tag builds and publishes
 ```
+
+Android Gradle builds run in GitHub Actions, not locally by default; a local
+Android build needs explicit approval. The tag workflow derives the APK
+versionName and asset name from `vX.Y.Z`.
 
 Do not create real issues in automated tests; use a temporary `DOCKET_DB` and
 `DOCKET_DEV_ROOT`. Do not edit `data/docket.db` directly. `data/` and

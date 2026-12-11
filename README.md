@@ -71,6 +71,27 @@ one project's issues with
 requires explicit user approval before settling, editing or deleting an issue.
 On another machine it uses `http://100.66.26.83:7413`.
 
+## Android app
+
+The S25 FE can run docket as an installed app instead of a browser tab. It is a
+small Java wrapper around the system WebView, so it renders exactly this page
+and needs no server changes. Download the latest APK from
+[releases](https://github.com/benyamin-git/docket/releases).
+
+Assets are named `docket-vX.Y.Z-android.apk`; the first is
+`docket-v0.1.0-android.apk`. To install:
+
+1. Open the release page in Brave on the phone and sign in to GitHub (the repo
+   is private).
+2. Download the APK.
+3. Allow Brave to install unknown apps when prompted, then install.
+
+At launch it tries the LAN URL `http://192.168.1.100:7413/` first, falls back
+to `http://100.66.26.83:7413/` when Tailscale is on, and shows a native
+"Can't reach docket" screen with Retry when neither answers. Tailscale is not
+needed at home. See [android/README.md](android/README.md) for build and
+release details.
+
 ## API
 
 | Method | Path | Behavior |
@@ -144,4 +165,6 @@ uses temporary databases and project roots.
 
 - [Design spec](docs/superpowers/specs/2026-12-11-docket-design.md)
 - [Implementation plan](docs/superpowers/plans/2026-12-11-docket.md)
+- [Android design spec](docs/superpowers/specs/2026-12-11-docket-android-design.md)
+- [Android implementation plan](docs/superpowers/plans/2026-12-11-docket-android.md)
 - [Mockup decisions](docs/mockups/decisions.md)
