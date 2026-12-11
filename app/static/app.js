@@ -538,3 +538,15 @@ document.addEventListener("visibilitychange", () => {
 readUrl();
 els.settledToggle.checked = state.settled;
 refresh();
+
+window.docketBack = () => {
+  if (els.editor.open) {
+    closeEditor();
+    return true;
+  }
+  if (!els.menu.hidden) {
+    closeMenu();
+    return true;
+  }
+  return false;
+};
