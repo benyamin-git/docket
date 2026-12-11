@@ -1,0 +1,68 @@
+# docket — agent guide
+
+Single-user issue board for `~/dev` projects. Python 3.12 standard library
+plus SQLite; vanilla HTML/CSS/JS with no build step. The HTTP API is the only
+write path.
+
+## Design record
+
+- 2026-12-11 — Focused direction approved: OLED only (`#000`), blue accent
+  `#7daeec`, JetBrains Mono with Vazirmatn for Persian text. One `<dialog>`,
+  a bottom sheet at `max-width: 640px`, a 56px floating add button.
+- Visual target: `docs/mockups/shots/`; approved decisions in
+  `docs/mockups/decisions.md`.
+- Binding spec: `docs/superpowers/specs/2026-12-11-docket-design.md` (decision
+  log D1–D45). Plan: `docs/superpowers/plans/2026-12-11-docket.md`.
+
+## Layout
+
+- `app/__main__.py` — env parsing, DB init, `serve_forever`.
+- `app/server.py` — `ThreadingHTTPServer`, routes, TSV text mode, static
+  whitelist (`STATIC_FILES`).
+- `app/store.py` — schema, validation, issue CRUD, project counts.
+- `app/projects.py` — `~/dev` scan and project-name checks.
+- `app/static/` — `index.html`, `style.css`, `app.js`, fonts, favicon.
+- `scripts/live.sh`, `scripts/docket.service` — live process and systemd unit.
+- `skill/SKILL.md` — source for the global agent skill.
+- `tests/` — pytest for store, projects and HTTP API.
+
+## Contracts
+
+- States are exactly `open` and `settled`. Timestamps are UTC ISO 8601 with
+  `Z`, second precision. A no-op update does not bump `updated_at`.
+- Issue text is trimmed, 1–5,000 chars. Project is trimmed, 1–100 chars, no
+  separators, and must be an immediate directory under `DOCKET_DEV_ROOT` for
+  create and project changes.
+- Issue order: `created_at DESC, id DESC`. Project counts: open count DESC,
+  then `COLLATE NOCASE` name ASC.
+- JSON envelopes: `{"issues": [...]}` and
+  `{"projects_with_issues": [...], "available_projects": [...]}`. Errors are
+  `{"error": "..."}`; 201 create, 204 delete, 400 malformed, 404 missing, 422
+  validation, 405 method.
+- Text mode (`?format=text`) flattens whitespace and uses TSV headers
+  `id state age project text` and `name open settled`.
+- Static files come from the fixed whitelist; add a filename there to serve a
+  new asset. Never build a path from the request.
+- UI state lives in `?project=` and `?settled=1`. Refresh on focus,
+  visibility and after mutations; there is no polling or websocket.
+- The filter lists projects with issues (open count first); the add/edit
+  picker lists every current `~/dev` directory, plus the issue's own project
+  when editing one whose directory was removed.
+
+## Commands
+
+```bash
+scripts/live.sh                 # 0.0.0.0:7413, LIVE_SERVER_PORT overrides
+uv sync && uv run pytest -q     # tests
+cp scripts/docket.service ~/.config/systemd/user/docket.service
+systemctl --user daemon-reload && systemctl --user enable --now docket.service
+systemctl --user status docket.service --no-pager
+journalctl --user -u docket -f
+```
+
+Do not create real issues in automated tests; use a temporary `DOCKET_DB` and
+`DOCKET_DEV_ROOT`. Do not edit `data/docket.db` directly. `data/` and
+`.ai-state` are git-ignored.
+
+Before finishing work in this repo, rewrite `~/dev/docket/.ai-state` as one
+short line describing where work stopped.
