@@ -279,14 +279,14 @@ If the phone cannot load over HTTP with this scope, change only the
     `setWebContentsDebuggingEnabled` only when the app is debuggable.
   - Set the `WebViewClient` and `WebChromeClient` (the latter only to keep
     console messages out of the UI).
-  - Wire the Retry button to `loadStage(Stage.LAN)` after showing the WebView
-    and hiding the offline view.
+  - Wire the Retry button to `loadStage(Stage.LAN)`.
   - Register `OnBackInvokedCallback` on API 33+, otherwise rely on
     `onBackPressed`.
   - `loadStage(Stage.LAN)`.
 - `loadStage(Stage stage)`:
   - Set `currentStage`, increment `loadToken`, set `loading = true` and
-    `pageLoaded = false`, cancel the watchdog.
+    `pageLoaded = false`, hide the WebView and the offline view, cancel the
+    watchdog.
   - Post the watchdog runnable for `LOAD_TIMEOUT_MS`; on fire, if the token is
     still current and `loading`, call `webView.stopLoading()` and `advance()`.
   - `webView.loadUrl(stage == Stage.LAN ? LAN_URL : TAILNET_URL)`.

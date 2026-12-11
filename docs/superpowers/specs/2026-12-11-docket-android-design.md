@@ -164,8 +164,8 @@ fonts, dialogs and project picker are exactly the current web version.
   editor or project menu and `false` when nothing was open. It is added at the
   end of `app/static/app.js` and uses the existing `els`, `closeEditor` and
   `closeMenu`.
-- **Identity:** package `dev.benyamin.docket`, label `docket`, versionName
-  `0.1.0`, versionCode `1`.
+- **Identity:** package `dev.benyamin.docket`, label `docket`, versionName and
+  versionCode derived from the release tag (D43).
 - **Release:** tag `vX.Y.Z`, asset `docket-vX.Y.Z-android.apk`, title
   `docket vX.Y.Z`.
 - **Keystore:** `android/debug.keystore`, alias `androiddebugkey`, passwords
