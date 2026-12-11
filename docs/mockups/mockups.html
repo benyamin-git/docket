@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docket — mockups</title>
+<style>
+  /* ---------- canonical fonts ---------- */
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("assets/fonts/JetBrainsMono-Variable.woff2") format("woff2");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("assets/fonts/Vazirmatn-wght.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+
+  /* ---------- house tokens: OLED only (Focused) ---------- */
+  .theme-oled {
+    color-scheme: dark;
+    --bg: #000000;
+    --surface-1: #060606;
+    --surface-2: #0a0a0a;
+    --surface-3: #0e0e0e;
+    --surface-4: #121212;
+    --surface-5: #161616;
+    --on-surface: #e7e7e7;
+    --text-2: #a5a5a5;
+    --text-body: #c6c6c6;
+    --outline: #6c6c6c;
+    --outline-variant: #232323;
+    --outline-soft: #171717;
+    --primary: #7daeec;
+    --on-primary: #00284a;
+    --primary-surface: #0a1019;
+    --primary-line: #25384f;
+    --profit: #6dd58c;
+    --loss: #ffb4ab;
+    --on-loss: #2a0000;
+    --warning: #ffdf9e;
+    --scrim: rgba(0, 0, 0, .68);
+  }
+
+  /* ---------- shared constants ---------- */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #0b0b0d;
+    font-family: "JetBrains Mono", "Vazirmatn", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: flex-start;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .screen {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--on-surface);
+    border: 1px solid #2a2a30;
+    border-radius: 18px;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+  }
+  .frame-web-mobile { width: 390px; height: 844px; }
+  .frame-desktop   { width: 1440px; height: 900px; border-radius: 14px; }
+
+  /* ---------- type roles ---------- */
+  .t-label {
+    font-size: 12px; line-height: 16px; font-weight: 500;
+    letter-spacing: .14em; text-transform: uppercase;
+  }
+  .t-micro { font-size: 12px; line-height: 16px; font-weight: 400; }
+  .t-body  { font-size: 14px; line-height: 20px; font-weight: 400; }
+  .t-prose { font-size: 16px; line-height: 24px; font-weight: 400; }
+  .t-title { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
+  .t-heading { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .muted { color: var(--text-2); }
+  .body-text { color: var(--text-body); }
+  .loss { color: var(--loss); }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+  /* ---------- shell ---------- */
+  .statusbar {
+    flex: 0 0 28px; height: 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; font-size: 12px; color: var(--text-2);
+  }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+  .app-head {
+    flex: 0 0 48px; height: 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 0 16px;
+    border-bottom: 1px solid var(--outline-soft);
+  }
+  .frame-desktop .app-head {
+    height: 64px; flex-basis: 64px;
+    padding-inline: max(24px, calc((100% - 1200px) / 2 + 24px));
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.02em;
+  }
+  .brand-mark {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: var(--primary); color: var(--on-primary);
+    display: grid; place-items: center; flex: 0 0 24px;
+  }
+  .head-actions { display: flex; align-items: center; gap: 8px; }
+  .content {
+    flex: 1 1 auto; min-height: 0; overflow: auto;
+    padding: 16px; display: flex; flex-direction: column; gap: 16px;
+    scrollbar-width: none;
+  }
+  .content::-webkit-scrollbar { display: none; }
+  .frame-desktop .content { padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; gap: 24px; }
+
+  /* ---------- controls ---------- */
+  .field-label {
+    font-size: 12px; line-height: 16px; font-weight: 500;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--text-2);
+  }
+  .btn {
+    min-height: 48px; padding: 0 16px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid transparent; background: transparent; color: var(--on-surface);
+    font: 600 14px/20px "JetBrains Mono", monospace; letter-spacing: 0;
+    cursor: pointer;
+  }
+  .frame-desktop .btn { min-height: 40px; }
+  .btn-primary { background: var(--primary); color: var(--on-primary); }
+  .btn-tonal { background: var(--surface-3); border-color: var(--outline-variant); }
+  .btn-text { color: var(--primary); padding: 0 10px; }
+  .btn-text.danger { color: var(--loss); }
+  .btn-danger { background: var(--loss); color: var(--on-loss); }
+  .btn:disabled { opacity: .38; cursor: default; }
+  .btn-row { display: flex; gap: 8px; }
+
+  .icon-btn {
+    position: relative;
+    width: 40px; height: 40px; flex: 0 0 40px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 8px; background: transparent; color: var(--text-2);
+    cursor: pointer;
+  }
+  .frame-web-mobile .icon-btn { width: 48px; height: 48px; flex-basis: 48px; }
+  .icon-btn:hover { background: var(--surface-5); color: var(--on-surface); }
+
+  .btn:hover { filter: brightness(1.06); }
+  .btn-text:hover { background: var(--surface-5); }
+  .btn:focus-visible, .icon-btn:focus-visible, .input:focus-visible,
+  .select-btn:focus-visible, .seg:focus-visible, .fab:focus-visible,
+  .switch-input:focus-visible + .switch {
+    outline: 2px solid var(--primary); outline-offset: 2px;
+  }
+
+  .input {
+    height: 48px; width: 100%; padding: 0 12px;
+    background: var(--surface-1); color: var(--on-surface);
+    border: 1px solid var(--outline-variant); border-radius: 6px;
+    font: 400 14px/20px "JetBrains Mono", monospace;
+  }
+  .frame-desktop .input { height: 40px; }
+  .input::placeholder { color: var(--text-2); }
+  textarea.input {
+    height: auto; min-height: 64px; padding: 10px 12px;
+    line-height: 22px; resize: none;
+  }
+  .frame-desktop textarea.input { min-height: 56px; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+  .select-wrap { position: relative; display: block; min-width: 0; }
+  select.input {
+    appearance: none; -webkit-appearance: none;
+    padding-inline-end: 32px; cursor: pointer;
+  }
+  .select-wrap > svg {
+    position: absolute; inset-inline-end: 10px; top: 50%;
+    transform: translateY(-50%); pointer-events: none; color: var(--text-2);
+  }
+
+  .select-btn {
+    min-height: 40px; max-width: 100%;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 0 10px 0 12px;
+    background: var(--surface-2); color: var(--on-surface);
+    border: 1px solid var(--outline-variant); border-radius: 8px;
+    font: 500 14px/20px "JetBrains Mono", monospace;
+    cursor: pointer;
+  }
+  .frame-web-mobile .select-btn { min-height: 48px; }
+  .select-btn svg { color: var(--text-2); flex: 0 0 auto; }
+  .select-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .select-btn .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .switch-row {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 48px; padding-inline-start: 4px; cursor: pointer;
+  }
+  .frame-desktop .switch-row { min-height: 40px; }
+  .switch-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .switch {
+    position: relative; width: 40px; height: 24px; flex: 0 0 40px;
+    border-radius: 999px; background: var(--surface-3);
+    border: 1px solid var(--outline);
+  }
+  .switch .knob {
+    position: absolute; top: 3px; inset-inline-start: 3px;
+    width: 16px; height: 16px; border-radius: 999px; background: var(--text-2);
+  }
+  .switch-input:checked + .switch { background: var(--primary); border-color: var(--primary); }
+  .switch-input:checked + .switch .knob { inset-inline-start: auto; inset-inline-end: 3px; background: var(--on-primary); }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 24px; padding: 0 8px; border-radius: 6px;
+    border: 1px solid var(--outline-variant); background: var(--surface-2);
+    font-size: 12px; line-height: 16px; white-space: nowrap; min-width: 0;
+  }
+  .chip svg { flex: 0 0 auto; }
+  .chip .dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; flex: 0 0 6px; }
+  .chip-accent { color: var(--primary); border-color: var(--primary-line); background: var(--primary-surface); }
+  .count {
+    min-width: 22px; height: 22px; padding: 0 6px;
+    display: inline-grid; place-items: center;
+    border: 1px solid var(--outline-variant); border-radius: 6px;
+    background: var(--surface-3); color: var(--text-2);
+    font-size: 12px; letter-spacing: 0;
+  }
+
+  /* ---------- floating add ---------- */
+  .fab {
+    position: absolute; z-index: 6;
+    inset-inline-end: 16px; bottom: 16px;
+    width: 56px; height: 56px; border-radius: 999px;
+    display: grid; place-items: center;
+    border: 0; background: var(--primary); color: var(--on-primary);
+    cursor: pointer;
+  }
+  .frame-desktop .fab { inset-inline-end: 24px; bottom: 24px; }
+  .fab:hover { filter: brightness(1.06); }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; min-height: 48px; position: relative;
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .toolbar-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .toolbar-label { display: none; }
+  .frame-desktop .toolbar-label { display: inline; }
+
+  /* ---------- project menu ---------- */
+  .menu {
+    position: absolute; top: calc(100% + 4px); inset-inline-start: 0;
+    width: 300px; padding: 4px; z-index: 5;
+    background: var(--surface-3); border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+  }
+  .menu-row {
+    min-height: 40px; display: flex; align-items: center; gap: 8px;
+    padding: 0 8px; border-radius: 8px;
+    font-size: 14px; line-height: 20px; color: var(--on-surface);
+  }
+  .menu-row .count { margin-inline-start: auto; }
+  .menu-row.selected { background: var(--primary); color: var(--on-primary); }
+  .menu-row.selected .count {
+    background: transparent; border-color: var(--on-primary); color: var(--on-primary);
+  }
+  .menu-row.selected .tick { color: var(--on-primary); }
+  .menu-row:not(.selected) .tick { opacity: 0; }
+
+  /* ---------- board ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 8px; align-items: start;
+  }
+  .card {
+    background: var(--surface-2); border: 1px solid var(--outline-variant);
+    border-radius: 12px; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  }
+  .card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .card-text {
+    margin: 0; color: var(--text-body);
+    font-size: 14px; line-height: 22px;
+    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical;
+    overflow: hidden; overflow-wrap: anywhere;
+  }
+  .card.is-settled .card-text { color: var(--text-2); }
+  .card-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; min-width: 0; }
+  .card-foot .chip { max-width: 190px; }
+  .card-foot .icon-btn { margin-inline-start: auto; margin-top: -8px; margin-bottom: -8px; margin-inline-end: -8px; }
+  .card-foot .time { flex: 0 0 auto; }
+  .chip-project .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- empty state ---------- */
+  .empty {
+    grid-column: 1 / -1;
+    background: var(--surface-2); border: 1px solid var(--outline-variant);
+    border-radius: 12px; padding: 40px 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    text-align: center;
+  }
+
+  /* ---------- dialog ---------- */
+  .scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 10; }
+  .dialog {
+    position: absolute; z-index: 11; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 560px; max-width: calc(100% - 32px);
+    background: var(--surface-4); border: 1px solid var(--outline-variant);
+    border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .dialog-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-top: 1px solid var(--outline-soft); padding-top: 16px;
+  }
+  .confirm {
+    background: var(--surface-3); border: 1px solid var(--outline-variant);
+    border-radius: 12px; padding: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+
+  /* ---------- segmented ---------- */
+  .segmented {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+    height: 48px; padding: 4px;
+    background: var(--surface-3); border: 1px solid var(--outline-variant);
+    border-radius: 8px;
+  }
+  .frame-desktop .segmented { height: 40px; }
+  .seg {
+    border: 0; border-radius: 6px; background: transparent; color: var(--text-2);
+    font: 600 14px/20px "JetBrains Mono", monospace;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer;
+  }
+  .seg.active { background: var(--primary); color: var(--on-primary); }
+
+  /* ---------- mobile sheet ---------- */
+  .sheet {
+    position: absolute; z-index: 11; inset-inline: 0; bottom: 0;
+    max-height: 88%;
+    background: var(--surface-4); border-top: 1px solid var(--outline-variant);
+    border-radius: 16px 16px 0 0; padding: 8px 16px 24px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--outline-variant); margin: 4px auto 8px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sheet-body { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; scrollbar-width: none; }
+  .sheet-body::-webkit-scrollbar { display: none; }
+  .sheet-foot { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+  .sheet-delete { align-self: flex-end; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 9l6 6 6-6"/>
+  </symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14.5 4.5l5 5L8 21H3v-5L14.5 4.5Z"/><path d="M12.5 6.5l5 5"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 12.5l5 5L20 6.5"/>
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 6l12 12M18 6L6 18"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7h16M9 7V4h6v3M6.5 7l1 14h9l1-14"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+</svg>
+
+<!-- ══════════════════════════════════════════════════════════════
+     01 · Desktop · board, default
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen frame-desktop theme-oled" data-screen="01-desktop-board">
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark"><svg width="14" height="14" aria-hidden="true"><use href="#i-list"/></svg></span>
+      docket
+    </div>
+    <div class="head-actions">
+      <span class="chip chip-accent"><span class="dot"></span><span>14 open</span></span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span class="field-label toolbar-label">Project</span>
+        <button class="select-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="label">All projects</span>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <span class="count">14</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch-row">
+          <span class="t-micro muted">Show settled</span>
+          <input class="switch-input" type="checkbox" role="switch" aria-label="Show settled issues">
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <p class="card-text">Nightly sync retries the whole batch when one row fails; it should retry only the failed row.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">drbm</span></span>
+          <span class="t-micro muted time">12m ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">Settling an issue twice must not bump its timestamp; make the action idempotent.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lethe</span></span>
+          <span class="t-micro muted time">2h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">The LAN map legend overlaps the footer on short laptop screens.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lantern</span></span>
+          <span class="t-micro muted time">5h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">CSV import drops rows when a quoted field contains a comma.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">clytrade</span></span>
+          <span class="t-micro muted time">1d ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">History view loses scroll position when returning from a detail page.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">poker.pot</span></span>
+          <span class="t-micro muted time">2d ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">When the printer is offline the queue keeps growing without a visible signal, and the retry loop never backs off, so the log fills with identical lines while the UI still says Ready.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">slipstream</span></span>
+          <span class="t-micro muted time">4d ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">Compare view jumps to the top when the sidebar collapses.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">inlign</span></span>
+          <span class="t-micro muted time">5d ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">Batch runs should log the row count they processed.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">drbm</span></span>
+          <span class="t-micro muted time">6d ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">Add a device count to the page title.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lantern</span></span>
+          <span class="t-micro muted time">8d ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <button class="fab" type="button" aria-label="New issue">
+    <svg width="24" height="24" aria-hidden="true"><use href="#i-plus"/></svg>
+  </button>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     02 · Desktop · new issue dialog
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen frame-desktop theme-oled" data-screen="02-desktop-new-dialog">
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark"><svg width="14" height="14" aria-hidden="true"><use href="#i-list"/></svg></span>
+      docket
+    </div>
+    <div class="head-actions">
+      <span class="chip chip-accent"><span class="dot"></span><span>14 open</span></span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span class="field-label toolbar-label">Project</span>
+        <button class="select-btn" type="button">
+          <span class="label">All projects</span>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <span class="count">14</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch-row">
+          <span class="t-micro muted">Show settled</span>
+          <input class="switch-input" type="checkbox" role="switch" aria-label="Show settled issues">
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <p class="card-text">Nightly sync retries the whole batch when one row fails; it should retry only the failed row.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">drbm</span></span>
+          <span class="t-micro muted time">12m ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+      <article class="card">
+        <p class="card-text">Settling an issue twice must not bump its timestamp; make the action idempotent.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lethe</span></span>
+          <span class="t-micro muted time">2h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+      <article class="card">
+        <p class="card-text">The LAN map legend overlaps the footer on short laptop screens.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lantern</span></span>
+          <span class="t-micro muted time">5h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <button class="fab" type="button" aria-label="New issue" tabindex="-1">
+    <svg width="24" height="24" aria-hidden="true"><use href="#i-plus"/></svg>
+  </button>
+
+  <div class="scrim"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="new-title">
+    <div class="dialog-head">
+      <h2 class="t-title" id="new-title">New issue</h2>
+      <button class="icon-btn" type="button" aria-label="Close">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="new-text">Issue text</label>
+      <textarea class="input" id="new-text" rows="4" placeholder="A bug, an idea, something to change later…"></textarea>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="new-project">Project</label>
+      <span class="select-wrap">
+        <select class="input" id="new-project">
+          <option>drbm</option>
+          <option>lethe</option>
+          <option>lantern</option>
+        </select>
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </span>
+    </div>
+
+    <div class="field">
+      <span class="field-label" id="new-state-label">State</span>
+      <div class="segmented" role="group" aria-labelledby="new-state-label">
+        <button class="seg active" type="button" aria-pressed="true">
+          <svg width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>
+          Open
+        </button>
+        <button class="seg" type="button" aria-pressed="false">Settled</button>
+      </div>
+    </div>
+
+    <div class="dialog-foot">
+      <span></span>
+      <div class="btn-row">
+        <button class="btn btn-tonal" type="button">Cancel</button>
+        <button class="btn btn-primary" type="button">Add issue</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     03 · Desktop · edit dialog with delete confirm
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen frame-desktop theme-oled" data-screen="03-desktop-edit-dialog">
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark"><svg width="14" height="14" aria-hidden="true"><use href="#i-list"/></svg></span>
+      docket
+    </div>
+    <div class="head-actions">
+      <span class="chip chip-accent"><span class="dot"></span><span>14 open</span></span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span class="field-label toolbar-label">Project</span>
+        <button class="select-btn" type="button">
+          <span class="label">All projects</span>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <span class="count">14</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch-row">
+          <span class="t-micro muted">Show settled</span>
+          <input class="switch-input" type="checkbox" role="switch" aria-label="Show settled issues">
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <p class="card-text">Nightly sync retries the whole batch when one row fails; it should retry only the failed row.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">drbm</span></span>
+          <span class="t-micro muted time">12m ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+      <article class="card">
+        <p class="card-text">Settling an issue twice must not bump its timestamp; make the action idempotent.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lethe</span></span>
+          <span class="t-micro muted time">2h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+      <article class="card">
+        <p class="card-text">The LAN map legend overlaps the footer on short laptop screens.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lantern</span></span>
+          <span class="t-micro muted time">5h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <button class="fab" type="button" aria-label="New issue" tabindex="-1">
+    <svg width="24" height="24" aria-hidden="true"><use href="#i-plus"/></svg>
+  </button>
+
+  <div class="scrim"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <div class="dialog-head">
+      <h2 class="t-title" id="edit-title">Edit issue</h2>
+      <button class="icon-btn" type="button" aria-label="Close">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="edit-text">Issue text</label>
+      <textarea class="input" id="edit-text" rows="4">Nightly sync retries the whole batch when one row fails; it should retry only the failed row.</textarea>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="edit-project">Project</label>
+      <span class="select-wrap">
+        <select class="input" id="edit-project">
+          <option>drbm</option>
+          <option>lethe</option>
+          <option>lantern</option>
+        </select>
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </span>
+    </div>
+
+    <div class="field">
+      <span class="field-label" id="edit-state-label">State</span>
+      <div class="segmented" role="group" aria-labelledby="edit-state-label">
+        <button class="seg active" type="button" aria-pressed="true">
+          <svg width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>
+          Open
+        </button>
+        <button class="seg" type="button" aria-pressed="false">Settled</button>
+      </div>
+    </div>
+
+    <div class="confirm">
+      <span class="t-body">Delete this issue? This cannot be undone.</span>
+      <div class="btn-row">
+        <button class="btn btn-text" type="button">Cancel</button>
+        <button class="btn btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     04 · Desktop · settled visible
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen frame-desktop theme-oled" data-screen="04-desktop-settled">
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark"><svg width="14" height="14" aria-hidden="true"><use href="#i-list"/></svg></span>
+      docket
+    </div>
+    <div class="head-actions">
+      <span class="chip chip-accent"><span class="dot"></span><span>14 open</span></span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span class="field-label toolbar-label">Project</span>
+        <button class="select-btn" type="button">
+          <span class="label">All projects</span>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <span class="count">16</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch-row">
+          <span class="t-micro muted">Show settled</span>
+          <input class="switch-input" type="checkbox" role="switch" aria-label="Show settled issues" checked>
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <p class="card-text">Nightly sync retries the whole batch when one row fails; it should retry only the failed row.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">drbm</span></span>
+          <span class="t-micro muted time">12m ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">Settling an issue twice must not bump its timestamp; make the action idempotent.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lethe</span></span>
+          <span class="t-micro muted time">2h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">CSV import drops rows when a quoted field contains a comma.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">clytrade</span></span>
+          <span class="t-micro muted time">5h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">History view loses scroll position when returning from a detail page.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">poker.pot</span></span>
+          <span class="t-micro muted time">1d ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card is-settled">
+        <div class="card-head">
+          <span class="chip"><svg width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>Settled</span>
+        </div>
+        <p class="card-text">Rename release artifacts to include the version tag.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">drbm</span></span>
+          <span class="t-micro muted time">3d ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card is-settled">
+        <div class="card-head">
+          <span class="chip"><svg width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>Settled</span>
+        </div>
+        <p class="card-text">Map legend overlaps the footer on short screens.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lantern</span></span>
+          <span class="t-micro muted time">6d ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <button class="fab" type="button" aria-label="New issue">
+    <svg width="24" height="24" aria-hidden="true"><use href="#i-plus"/></svg>
+  </button>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     05 · Desktop · empty state
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen frame-desktop theme-oled" data-screen="05-desktop-empty">
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark"><svg width="14" height="14" aria-hidden="true"><use href="#i-list"/></svg></span>
+      docket
+    </div>
+    <div class="head-actions">
+      <span class="chip chip-accent"><span class="dot"></span><span>13 open</span></span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span class="field-label toolbar-label">Project</span>
+        <button class="select-btn" type="button">
+          <span class="label">inlign</span>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <span class="count">0</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch-row">
+          <span class="t-micro muted">Show settled</span>
+          <input class="switch-input" type="checkbox" role="switch" aria-label="Show settled issues">
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="empty">
+        <span class="t-title">No open issues for inlign</span>
+        <span class="t-body muted">Settled issues stay hidden until you turn on Show settled. Use + to add one.</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="fab" type="button" aria-label="New issue">
+    <svg width="24" height="24" aria-hidden="true"><use href="#i-plus"/></svg>
+  </button>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     06 · Desktop · project menu open
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen frame-desktop theme-oled" data-screen="06-desktop-project-menu">
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark"><svg width="14" height="14" aria-hidden="true"><use href="#i-list"/></svg></span>
+      docket
+    </div>
+    <div class="head-actions">
+      <span class="chip chip-accent"><span class="dot"></span><span>14 open</span></span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span class="field-label toolbar-label">Project</span>
+        <button class="select-btn" type="button" aria-haspopup="listbox" aria-expanded="true">
+          <span class="label">All projects</span>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <span class="count">14</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch-row">
+          <span class="t-micro muted">Show settled</span>
+          <input class="switch-input" type="checkbox" role="switch" aria-label="Show settled issues">
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+        </label>
+      </div>
+
+      <div class="menu" role="listbox" aria-label="Project">
+        <div class="menu-row selected" role="option" aria-selected="true">
+          <span>All projects</span>
+          <span class="count">14</span>
+          <svg class="tick" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>
+        </div>
+        <div class="menu-row" role="option" aria-selected="false">
+          <span>drbm</span>
+          <span class="count">4</span>
+          <svg class="tick" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>
+        </div>
+        <div class="menu-row" role="option" aria-selected="false">
+          <span>lethe</span>
+          <span class="count">3</span>
+          <svg class="tick" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>
+        </div>
+        <div class="menu-row" role="option" aria-selected="false">
+          <span>clytrade</span>
+          <span class="count">2</span>
+          <svg class="tick" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>
+        </div>
+        <div class="menu-row" role="option" aria-selected="false">
+          <span>lantern</span>
+          <span class="count">2</span>
+          <svg class="tick" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>
+        </div>
+        <div class="menu-row" role="option" aria-selected="false">
+          <span>poker.pot</span>
+          <span class="count">1</span>
+          <svg class="tick" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>
+        </div>
+        <div class="menu-row" role="option" aria-selected="false">
+          <span>slipstream</span>
+          <span class="count">1</span>
+          <svg class="tick" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>
+        </div>
+        <div class="menu-row" role="option" aria-selected="false">
+          <span>inlign</span>
+          <span class="count">1</span>
+          <svg class="tick" width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <p class="card-text">Nightly sync retries the whole batch when one row fails; it should retry only the failed row.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">drbm</span></span>
+          <span class="t-micro muted time">12m ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+      <article class="card">
+        <p class="card-text">Settling an issue twice must not bump its timestamp; make the action idempotent.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lethe</span></span>
+          <span class="t-micro muted time">2h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+      <article class="card">
+        <p class="card-text">The LAN map legend overlaps the footer on short laptop screens.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lantern</span></span>
+          <span class="t-micro muted time">5h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <button class="fab" type="button" aria-label="New issue">
+    <svg width="24" height="24" aria-hidden="true"><use href="#i-plus"/></svg>
+  </button>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     07 · Mobile · board, default
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen frame-web-mobile theme-oled" data-screen="07-mobile-board">
+  <div class="statusbar"><span>9:41</span><span class="status-icons">▮▮▮ ◔ ▰</span></div>
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark"><svg width="14" height="14" aria-hidden="true"><use href="#i-list"/></svg></span>
+      docket
+    </div>
+    <div class="head-actions">
+      <span class="chip chip-accent"><span class="dot"></span><span>14 open</span></span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="select-btn" type="button">
+          <span class="label">All projects</span>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <span class="count">14</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch-row">
+          <span class="t-micro muted">Show settled</span>
+          <input class="switch-input" type="checkbox" role="switch" aria-label="Show settled issues">
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <p class="card-text">Nightly sync retries the whole batch when one row fails; it should retry only the failed row.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">drbm</span></span>
+          <span class="t-micro muted time">12m ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">Settling an issue twice must not bump its timestamp; make the action idempotent.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lethe</span></span>
+          <span class="t-micro muted time">2h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">The LAN map legend overlaps the footer on short laptop screens.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lantern</span></span>
+          <span class="t-micro muted time">5h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+
+      <article class="card">
+        <p class="card-text">CSV import drops rows when a quoted field contains a comma.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">clytrade</span></span>
+          <span class="t-micro muted time">1d ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <button class="fab" type="button" aria-label="New issue">
+    <svg width="24" height="24" aria-hidden="true"><use href="#i-plus"/></svg>
+  </button>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     08 · Mobile · new issue sheet
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen frame-web-mobile theme-oled" data-screen="08-mobile-new-sheet">
+  <div class="statusbar"><span>9:41</span><span class="status-icons">▮▮▮ ◔ ▰</span></div>
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark"><svg width="14" height="14" aria-hidden="true"><use href="#i-list"/></svg></span>
+      docket
+    </div>
+    <div class="head-actions">
+      <span class="chip chip-accent"><span class="dot"></span><span>14 open</span></span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="select-btn" type="button">
+          <span class="label">All projects</span>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <span class="count">14</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch-row">
+          <span class="t-micro muted">Show settled</span>
+          <input class="switch-input" type="checkbox" role="switch" aria-label="Show settled issues">
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <p class="card-text">Nightly sync retries the whole batch when one row fails; it should retry only the failed row.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">drbm</span></span>
+          <span class="t-micro muted time">12m ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+      <article class="card">
+        <p class="card-text">Settling an issue twice must not bump its timestamp; make the action idempotent.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">lethe</span></span>
+          <span class="t-micro muted time">2h ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <button class="fab" type="button" aria-label="New issue" tabindex="-1">
+    <svg width="24" height="24" aria-hidden="true"><use href="#i-plus"/></svg>
+  </button>
+
+  <div class="scrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="m-new-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 class="t-title" id="m-new-title">New issue</h2>
+      <button class="icon-btn" type="button" aria-label="Close">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="field">
+        <label class="field-label" for="m-new-text">Issue text</label>
+        <textarea class="input" id="m-new-text" rows="4" placeholder="A bug, an idea, something to change later…"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="m-new-project">Project</label>
+        <span class="select-wrap">
+          <select class="input" id="m-new-project">
+            <option>drbm</option>
+            <option>lethe</option>
+            <option>lantern</option>
+          </select>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </span>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="m-new-state-label">State</span>
+        <div class="segmented" role="group" aria-labelledby="m-new-state-label">
+          <button class="seg active" type="button" aria-pressed="true">
+            <svg width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>
+            Open
+          </button>
+          <button class="seg" type="button" aria-pressed="false">Settled</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-foot">
+      <button class="btn btn-tonal" type="button">Cancel</button>
+      <button class="btn btn-primary" type="button">Add issue</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     09 · Mobile · edit sheet
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen frame-web-mobile theme-oled" data-screen="09-mobile-edit-sheet">
+  <div class="statusbar"><span>9:41</span><span class="status-icons">▮▮▮ ◔ ▰</span></div>
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark"><svg width="14" height="14" aria-hidden="true"><use href="#i-list"/></svg></span>
+      docket
+    </div>
+    <div class="head-actions">
+      <span class="chip chip-accent"><span class="dot"></span><span>14 open</span></span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="select-btn" type="button">
+          <span class="label">All projects</span>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <span class="count">14</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch-row">
+          <span class="t-micro muted">Show settled</span>
+          <input class="switch-input" type="checkbox" role="switch" aria-label="Show settled issues">
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <p class="card-text">Nightly sync retries the whole batch when one row fails; it should retry only the failed row.</p>
+        <footer class="card-foot">
+          <span class="chip chip-project"><span class="label">drbm</span></span>
+          <span class="t-micro muted time">12m ago</span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </div>
+
+  <button class="fab" type="button" aria-label="New issue" tabindex="-1">
+    <svg width="24" height="24" aria-hidden="true"><use href="#i-plus"/></svg>
+  </button>
+
+  <div class="scrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="m-edit-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 class="t-title" id="m-edit-title">Edit issue</h2>
+      <button class="icon-btn" type="button" aria-label="Close">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="field">
+        <label class="field-label" for="m-edit-text">Issue text</label>
+        <textarea class="input" id="m-edit-text" rows="4">Nightly sync retries the whole batch when one row fails; it should retry only the failed row.</textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="m-edit-project">Project</label>
+        <span class="select-wrap">
+          <select class="input" id="m-edit-project">
+            <option>drbm</option>
+            <option>lethe</option>
+            <option>lantern</option>
+          </select>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </span>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="m-edit-state-label">State</span>
+        <div class="segmented" role="group" aria-labelledby="m-edit-state-label">
+          <button class="seg active" type="button" aria-pressed="true">
+            <svg width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>
+            Open
+          </button>
+          <button class="seg" type="button" aria-pressed="false">Settled</button>
+        </div>
+      </div>
+
+      <button class="btn btn-text danger sheet-delete" type="button">
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-trash"/></svg>
+        Delete issue
+      </button>
+    </div>
+
+    <div class="sheet-foot">
+      <button class="btn btn-tonal" type="button">Cancel</button>
+      <button class="btn btn-primary" type="button">Save changes</button>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

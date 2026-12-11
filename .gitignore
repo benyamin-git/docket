@@ -1,0 +1,6 @@
+data/
+node_modules/
+.ai-state
+__pycache__/
+*.py[cod]
+.venv/
