@@ -13,7 +13,7 @@ Read a project's open issues (TSV: id, state, age, project, text):
 
     curl -s 'http://localhost:7413/api/issues?project=PROJECT&format=text'
 
-All / settled / one issue:
+All or settled:
 
     curl -s 'http://localhost:7413/api/issues?project=PROJECT&state=all&format=text'
     curl -s 'http://localhost:7413/api/issues?project=PROJECT&state=settled&format=text'
@@ -30,6 +30,7 @@ Create an issue:
 
 Rules:
 
+- JSON is the default when `format` is omitted.
 - Read and create freely.
 - Never settle, reopen, edit or delete without explicit user approval. Settle:
   `curl -s -X PATCH http://localhost:7413/api/issues/ID -H 'Content-Type: application/json' -d '{"state":"settled"}'`
