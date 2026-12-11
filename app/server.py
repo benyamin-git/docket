@@ -18,12 +18,16 @@ STATIC_FILES = {
     "/style.css": "style.css",
     "/app.js": "app.js",
     "/favicon.svg": "favicon.svg",
+    "/fonts/JetBrainsMono-Variable.woff2": "fonts/JetBrainsMono-Variable.woff2",
+    "/fonts/Vazirmatn-wght.woff2": "fonts/Vazirmatn-wght.woff2",
 }
 CONTENT_TYPES = {
     "index.html": "text/html; charset=utf-8",
     "style.css": "text/css; charset=utf-8",
     "app.js": "text/javascript; charset=utf-8",
     "favicon.svg": "image/svg+xml",
+    "fonts/JetBrainsMono-Variable.woff2": "font/woff2",
+    "fonts/Vazirmatn-wght.woff2": "font/woff2",
 }
 MAX_BODY = 65_536
 MONTHS = (
