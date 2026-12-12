@@ -38,6 +38,9 @@
   open count. Zero-open projects remain selectable, so settling the last issue
   while filtered yields the empty state.
 - Cards are clamp-with-no-expand feed cards, not grouped rows.
+- Brand icon: Old Persian "da" glyph (black launcher tile with a white glyph;
+  blue in-app tile with an ink glyph), replacing the list mark on 2026-12-12.
+  The screenshots above predate it.
 
 ## Departures
 

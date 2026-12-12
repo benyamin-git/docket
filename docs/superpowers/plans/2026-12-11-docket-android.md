@@ -7,6 +7,10 @@
 > **Post-release amendment (v0.1.2):** the sequential LAN → tailnet flow in
 > Task 1 was replaced by the parallel `/healthz` probe in spec D44. The bullets
 > below record the original v0.1.0 implementation.
+>
+> **Post-release amendment (v0.1.3):** the launcher and in-app icons in "Icon"
+> below were replaced by the Old Persian "da" glyph in spec D45. The bullets
+> below record the original v0.1.0 list mark.
 
 ## Global constraints
 
