@@ -76,7 +76,7 @@ the same web UI
 
 - Glass is permanent. There is no glass toggle, no theme switch and no extra
   themes; the existing Show settled switch is a filter, not a display mode.
-- One blur tier: the app header, sticky toolbar and empty/status panel carry
+- One blur tier: the app header, toolbar and empty/status panel carry
   the 9px blur. Feed cards use a tint-only glass sub-card (sheen, lit top edge,
   small lift, no per-card `backdrop-filter`) so long boards stay smooth.
   Menus, dialogs and sheets stay opaque.
@@ -84,8 +84,9 @@ the same web UI
   pools, a bottom falloff and a vignette. No artwork, rules or images, and no
   colour of its own.
 - Toolbar is a glass panel with 10px block padding on mobile and 8px on
-  desktop, so the project control and switch breathe. The project menu stays
-  opaque and uses 8px padding.
+  desktop, so the project control and switch breathe. It sits in flow above
+  the board and scrolls away with the page; it is not sticky and never
+  overlays cards. The project menu stays opaque and uses 8px padding.
 - Every card shows its numerical ID as `#id` at the leading edge of the footer
   in 12px tabular numerals, before the project chip.
 - Settled cards carry no top chip. They are recessed (darker tint, no lift),
