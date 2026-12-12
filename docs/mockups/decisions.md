@@ -80,10 +80,14 @@ the same web UI
   the 9px blur. Feed cards use a tint-only glass sub-card (14% tint, sheen, lit
   top edge, small lift, no per-card `backdrop-filter`) so long boards stay
   smooth. Menus, dialogs and sheets stay opaque.
-- A slowly drifting, grayscale backdrop sits behind the shell: two low-ink
-  light pools, a faint drifting dot texture, a bottom falloff and a vignette.
-  No colour of its own. The drift runs at 26s/40s, pauses when the tab is
-  hidden, and freezes under `prefers-reduced-motion`.
+- A slowly drifting, grayscale backdrop sits behind the shell: soft low-ink
+  light pools, a bottom falloff and a vignette. No dots, artwork or colour of
+  its own. The drift runs at 26s/40s, pauses when the tab is hidden, and
+  freezes under `prefers-reduced-motion`.
+- The top bar is a glass surface over the same field, 64px on mobile and 72px
+  on desktop, with a 7% ink tint, sheen and lit top edge. A light pool drifts
+  behind it so the bar visibly reads as glass. The taller bar follows Quill's
+  top-bar scale (a 48dp row under the system status bar).
 - Toolbar is a glass panel with 10px block padding on mobile and 8px on
   desktop, so the project control and switch breathe. It sits in flow above
   the board and scrolls away with the page; it is not sticky and never
@@ -105,4 +109,6 @@ the same web UI
   skill's contrast and legibility budget.
 - The glass backdrop never carries meaning; all state remains in text and
   icons, so the UI is unchanged without backdrop-filter support.
+- The top bar is taller than the house-style 48/64 shell, at the user's
+  request, to match Quill's top-bar scale.
 
