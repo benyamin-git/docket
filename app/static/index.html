@@ -41,23 +41,25 @@
   </header>
 
   <main class="content">
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <span class="field-label toolbar-label">Project</span>
-        <button id="project-filter" class="select-btn" type="button"
-                aria-haspopup="listbox" aria-expanded="false" aria-controls="project-menu">
-          <span class="label">All projects</span>
-          <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
-        </button>
-        <span class="count" id="visible-count">0</span>
-      </div>
-      <div class="toolbar-right">
-        <label class="switch-row">
-          <span class="t-micro muted">Show settled</span>
-          <input id="settled-toggle" class="switch-input" type="checkbox" role="switch"
-                 aria-label="Show settled issues">
-          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
-        </label>
+    <div class="toolbar-wrap">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span class="field-label toolbar-label">Project</span>
+          <button id="project-filter" class="select-btn" type="button"
+                  aria-haspopup="listbox" aria-expanded="false" aria-controls="project-menu">
+            <span class="label">All projects</span>
+            <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <span class="count" id="visible-count">0</span>
+        </div>
+        <div class="toolbar-right">
+          <label class="switch-row">
+            <span class="t-micro muted">Show settled</span>
+            <input id="settled-toggle" class="switch-input" type="checkbox" role="switch"
+                   aria-label="Show settled issues">
+            <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+          </label>
+        </div>
       </div>
       <div id="project-menu" class="menu" role="listbox" aria-label="Project" tabindex="-1" hidden></div>
     </div>

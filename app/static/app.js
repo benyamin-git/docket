@@ -492,7 +492,7 @@ els.menu.addEventListener("keydown", (event) => {
 
 document.addEventListener("click", (event) => {
   if (els.menu.hidden) return;
-  if (els.toolbar.contains(event.target)) return;
+  if (els.toolbar.contains(event.target) || els.menu.contains(event.target)) return;
   closeMenu({ focusFilter: false });
 });
 

@@ -62,7 +62,7 @@ the same web UI
 - 01 desktop board — settled hidden, IDs on open cards
 - 02 desktop board — settled visible, mixed open/settled
 - 03 desktop settled detail — settled-only view
-- 04 desktop project menu — opaque over glass
+- 04 desktop project menu — glass over glass
 - 05 desktop new issue dialog — opaque over glass
 - 06 desktop empty state — glass status panel
 - 07 mobile board — mixed states
@@ -79,7 +79,8 @@ the same web UI
 - One blur tier: the app header, toolbar and empty/status panel carry
   the 9px blur. Feed cards use a tint-only glass sub-card (14% tint, sheen, lit
   top edge, small lift, no per-card `backdrop-filter`) so long boards stay
-  smooth. Menus, dialogs and sheets stay opaque.
+  smooth. Dialogs and sheets stay opaque; the project menu is the one glass
+  overlay (72% tint, 12px blur, sheen, lit edge, lift).
 - A slowly drifting, grayscale backdrop sits behind the shell: soft low-ink
   light pools, a bottom falloff and a vignette. No dots, artwork or colour of
   its own. The drift runs at 26s/40s, pauses when the tab is hidden, and
@@ -91,9 +92,13 @@ the same web UI
 - Toolbar is a glass panel with 10px block padding on mobile and 8px on
   desktop, so the project control and switch breathe. It sits in flow above
   the board and scrolls away with the page; it is not sticky and never
-  overlays cards. The project menu stays opaque and uses 8px padding.
+  overlays cards. The project menu uses 8px padding and opens below the
+  toolbar over the board.
 - Every card shows its numerical ID as `#id` at the leading edge of the footer
   in 12px tabular numerals, before the project chip.
+- Card project chips are tint-only glass (16% tint, sheen, lit top edge,
+  `--glass-line` border), no per-chip blur, so they pick up the card tint under
+  them.
 - Settled cards carry no top chip. They are recessed (darker tint, no lift),
   use muted text, add a footer divider, and end with a green check + "Settled"
   status chip before the edit action. Green is the completion status colour,
@@ -105,8 +110,9 @@ the same web UI
 
 - Feed cards drop per-card blur in favour of the tint tier; the glass effect
   comes from the lit edge, sheen and translucent tint over the backdrop.
-- Navigation surfaces (menu, dialog, sheet) do not use glass, per the glass
-  skill's contrast and legibility budget.
+- Dialogs and sheets do not use glass, per the glass skill's contrast and
+  legibility budget. The project menu is the exception: a 72% tint with 12px
+  blur keeps its labels legible over cards while still reading as glass.
 - The glass backdrop never carries meaning; all state remains in text and
   icons, so the UI is unchanged without backdrop-filter support.
 - The top bar is taller than the house-style 48/64 shell, at the user's

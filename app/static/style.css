@@ -42,6 +42,7 @@
   --glass-panel-sub: rgba(0, 0, 0, .14);
   --glass-recessed: rgba(0, 0, 0, .32);
   --glass-hover: rgba(22, 22, 22, .26);
+  --glass-menu: rgba(8, 8, 8, .72);
   --glass-sheen: rgba(255, 255, 255, .03);
   --glass-edge: rgba(255, 255, 255, .07);
   --glass-line: #3a3a3a;
@@ -257,6 +258,12 @@ select.input {
 .chip svg { flex: 0 0 auto; }
 .chip .dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; flex: 0 0 6px; }
 .chip-accent { color: var(--primary); border-color: var(--primary-line); background: var(--primary-surface); }
+.chip-project {
+  background-color: rgba(0, 0, 0, .16);
+  background-image: linear-gradient(160deg, var(--glass-sheen), rgba(255, 255, 255, 0) 52%);
+  border-color: var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-edge);
+}
 .count {
   min-width: 22px; height: 22px; padding: 0 6px;
   display: inline-grid; place-items: center;
@@ -277,6 +284,7 @@ select.input {
 .fab:hover { filter: brightness(1.06); }
 
 /* ---------- toolbar ---------- */
+.toolbar-wrap { position: relative; }
 .toolbar {
   position: relative; z-index: 3;
   display: flex; align-items: center; justify-content: space-between;
@@ -293,12 +301,17 @@ select.input {
 .toolbar-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .toolbar-label { display: none; }
 
-/* ---------- project menu ---------- */
+/* ---------- project menu: glass over the board ---------- */
 .menu {
   position: absolute; top: calc(100% + 6px); inset-inline-start: 8px;
   width: min(300px, calc(100vw - 32px)); padding: 8px; z-index: 5;
-  background: var(--surface-3); border: 1px solid var(--outline-variant);
+  background-color: var(--glass-menu);
+  background-image: linear-gradient(160deg, var(--glass-sheen), rgba(255, 255, 255, 0) 52%);
+  border: 1px solid var(--glass-line);
   border-radius: 12px; max-height: min(60vh, 420px); overflow: auto;
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-lift);
+  -webkit-backdrop-filter: blur(12px) saturate(115%);
+  backdrop-filter: blur(12px) saturate(115%);
 }
 .menu-row {
   min-height: 40px; display: flex; align-items: center; gap: 8px;
