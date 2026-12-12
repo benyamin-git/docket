@@ -51,9 +51,13 @@
 
 ---
 
-# Glass, settled cards and issue IDs — decisions
+# Settled cards and issue IDs — decisions
 
 **Approved:** 2026-12-12
+**Glass removed:** 2026-12-12 — the glass layer (drifting backdrop,
+translucent header/cards/toolbar/menu/chips) was dropped at the user's request.
+The settled-card treatment, issue IDs, in-flow toolbar and menu behaviour stay,
+on opaque surfaces.
 **Style direction:** Focused — OLED only, blue accent, JetBrains Mono + Vazirmatn
 **Coverage:** desktop 1440×900 and mobile 390×844; the Android wrapper renders
 the same web UI
@@ -62,62 +66,35 @@ the same web UI
 - 01 desktop board — settled hidden, IDs on open cards
 - 02 desktop board — settled visible, mixed open/settled
 - 03 desktop settled detail — settled-only view
-- 04 desktop project menu — glass over glass
-- 05 desktop new issue dialog — opaque over glass
-- 06 desktop empty state — glass status panel
+- 04 desktop project menu — opaque over the board
+- 05 desktop new issue dialog — opaque over the board
+- 06 desktop empty state — opaque status panel
 - 07 mobile board — mixed states
-- 08 mobile edit sheet — opaque sheet over glass
+- 08 mobile edit sheet — opaque sheet over the board
 
-**Shots:** `docs/mockups/shots/glass/01-desktop-board-open.png` …
+**Shots:** `docs/mockups/shots/board/01-desktop-board-open.png` …
 `08-mobile-edit-sheet.png`
-**Companion:** `docs/mockups/glass.html`
+**Companion:** `docs/mockups/board.html`
 
 ## Approved UI decisions
 
-- Glass is permanent. There is no glass toggle, no theme switch and no extra
-  themes; the existing Show settled switch is a filter, not a display mode.
-- One blur tier: the app header, toolbar and empty/status panel carry
-  the 9px blur. Feed cards use a tint-only glass sub-card (14% tint, sheen, lit
-  top edge, small lift, no per-card `backdrop-filter`) so long boards stay
-  smooth. Dialogs and sheets stay opaque; the project menu is the one glass
-  overlay (4.5% white tint, 12px blur, sheen, lit edge, lift).
-- A slowly drifting, grayscale backdrop sits behind the shell: soft low-ink
-  light pools, a bottom falloff and a vignette. No dots, artwork or colour of
-  its own. The drift runs at 26s/40s, pauses when the tab is hidden, and
-  freezes under `prefers-reduced-motion`.
-- The top bar is a glass surface over the same field, 64px on mobile and 72px
-  on desktop, with a 7% ink tint, sheen and lit top edge. A light pool drifts
-  behind it so the bar visibly reads as glass. The taller bar follows Quill's
-  top-bar scale (a 48dp row under the system status bar).
-- Toolbar is a glass panel with 10px block padding on mobile and 8px on
-  desktop, so the project control and switch breathe. It sits in flow above
-  the board and scrolls away with the page; it is not sticky and never
-  overlays cards. The project menu uses 8px padding and opens below the
-  toolbar over the board.
+- Surfaces use the opaque OLED ladder: page `#000`, cards `surface-2`,
+  menus `surface-3`, dialogs `surface-4`; no translucency, blur or tint layer.
+- The top bar is 64px on mobile and 72px on desktop, taller than the house-style
+  48/64 shell at the user's request to match Quill's top-bar scale.
+- The toolbar holds the project dropdown and the show-settled switch. It sits
+  in flow above the board and scrolls away with the page; it is not sticky and
+  never overlays cards. The project menu opens below it.
 - Every card shows its numerical ID as `#id` at the leading edge of the footer
   in 12px tabular numerals, before the project chip.
-- Card project chips are tint-only glass (16% ink tint, sheen, lit top edge,
-  `--glass-line` border), no per-chip blur, so they pick up the card tint under
-  them. The toolbar's project filter button is the same recipe with a 4.5%
-  white tint and its own lit edge, so it reads as an inset control over the
-  glass toolbar.
-- Settled cards carry no top chip. They are recessed (darker tint, no lift),
-  use muted text, add a footer divider, and end with a green check + "Settled"
-  status chip before the edit action. Green is the completion status colour,
-  not a second accent.
+- Settled cards carry no top chip. They are recessed (surface-1, dimmer border,
+  no lift), use muted text, add a footer divider, and end with a green check +
+  "Settled" status chip before the edit action. Green is the completion status
+  colour, not a second accent.
 - Card footer order: issue ID, project chip, relative time, then the trailing
   status and edit action. Footers wrap rather than truncate the status.
 
 ## Departures
 
-- Feed cards drop per-card blur in favour of the tint tier; the glass effect
-  comes from the lit edge, sheen and translucent tint over the backdrop.
-- Dialogs and sheets do not use glass, per the glass skill's contrast and
-  legibility budget. The project menu is the exception: a 4.5% white tint
-  with 12px blur keeps its labels legible over cards while still reading as
-  glass.
-- The glass backdrop never carries meaning; all state remains in text and
-  icons, so the UI is unchanged without backdrop-filter support.
 - The top bar is taller than the house-style 48/64 shell, at the user's
   request, to match Quill's top-bar scale.
-

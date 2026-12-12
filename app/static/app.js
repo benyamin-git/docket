@@ -530,12 +530,10 @@ window.addEventListener("focus", () => {
   if (!els.editor.open) refresh({ silent: true });
 });
 document.addEventListener("visibilitychange", () => {
-  document.documentElement.classList.toggle("is-hidden", document.hidden);
   if (!document.hidden && !els.editor.open) refresh({ silent: true });
 });
 
 readUrl();
-document.documentElement.classList.toggle("is-hidden", document.hidden);
 els.settledToggle.checked = state.settled;
 refresh();
 

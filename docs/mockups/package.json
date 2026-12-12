@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "shots": "node shot.mjs",
-    "shots:glass": "MOCKUP=glass.html SHOTS=shots/glass node shot.mjs"
+    "shots:board": "MOCKUP=board.html SHOTS=shots/board node shot.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.2"

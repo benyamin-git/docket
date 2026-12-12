@@ -12,18 +12,11 @@ write path.
 - 2026-12-12 — Icon: Old Persian "da" (𐎭) from Noto Sans Old Persian; black
   launcher tile with white glyph and monochrome layer, blue in-app tile with
   ink glyph, sharing Quill's 20/24-unit geometry.
-- 2026-12-12 — Glass pass approved: glass permanently on (no toggle or extra
-  themes), one blur tier on header/toolbar/empty panel, tint-only glass cards,
-  opaque menus/dialogs/sheets, slowly drifting grayscale backdrop. Settled
-  cards are recessed with muted text, a footer divider and a trailing check +
-  "Settled" chip; every card footer leads with its `#id`. Shots in
-  `docs/mockups/shots/glass/`; decisions in `docs/mockups/decisions.md`.
-- 2026-12-12 — Backdrop and header refinement: the field is now two slow
-  grayscale light layers only (the dot texture was dropped), and the top bar is
-  a glass surface over that field at 64px mobile / 72px desktop.
-- 2026-12-12 — Project surfaces: the project menu is glass (4.5% white tint,
-  12px blur), the project filter button and card project chips use the
-  tint-only glass recipe. Dialogs and sheets stay opaque.
+- 2026-12-12 — Glass removed: surfaces return to the opaque OLED ladder (page
+  `#000`, cards `surface-2`, menu `surface-3`, dialogs `surface-4`). The top bar
+  stays 64px mobile / 72px desktop. Settled cards keep the recessed
+  `surface-1` treatment with muted text, a footer divider and a trailing check
+  + "Settled" chip; every card footer leads with its `#id`.
 - Visual target: `docs/mockups/shots/`; approved decisions in
   `docs/mockups/decisions.md`.
 - Binding spec: `docs/superpowers/specs/2026-12-11-docket-design.md` (decision
