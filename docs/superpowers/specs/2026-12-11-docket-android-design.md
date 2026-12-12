@@ -99,7 +99,7 @@ authentication, and packaging non-goals remain unchanged.
 | D9 | Java, framework only, minSdk 30; no AndroidX, Kotlin or Compose | Smallest APK and no dependency churn; the S25 FE runs Android 15/16 | decided | user |
 | D10 | Visible black status bar with light icons; content below the bars | Keeps the current header/FAB spacing and avoids web CSS changes | decided | user |
 | D11 | Back closes the editor, then the project menu, then exits; resume refetches without a full reload | Matches the page's layers and keeps scroll/view context | decided | user |
-| D12 | Adaptive launcher icon from the favicon mark on a full-bleed `#7daeec` background; black splash | Continues the established brand with no PNG assets | decided | user |
+| D12 | Adaptive launcher icon from the favicon mark on a full-bleed `#7daeec` background; black splash | Continues the established brand with no PNG assets | superseded by D45 | user |
 | D13 | Release tag `v0.1.0`; asset `docket-v0.1.0-android.apk` | Follows the house rule that artifacts carry the release version | decided | user |
 | D14 | CI runs on `v*` tags and manual dispatch; manual runs upload an artifact, tags publish a release | Low private-repo minutes and a dry-run path | decided | user |
 | D15 | Spec `docs/superpowers/specs/2026-12-11-docket-android-design.md`; plan `docs/superpowers/plans/2026-12-11-docket-android.md` | Matches the existing docs layout and date | decided | user |
@@ -124,7 +124,7 @@ authentication, and packaging non-goals remain unchanged.
 | D34 | Release a debug build (debuggable, Play Protect may warn) | The user chose no release signing; acceptable for a personal sideload | assumed | recommendation |
 | D35 | The release is private, so the phone must be logged into GitHub in Brave; manual file transfer is an out-of-scope fallback | The repo is private and the user chose the release page | assumed | recommendation |
 | D36 | No in-app update check; new versions are downloaded and installed from the release page | Keeps the wrapper dependency-free | assumed | recommendation |
-| D37 | No monochrome/themed icon layer; the adaptive icon is the only launcher asset | Android 13 themed icons are optional and not requested | assumed | recommendation |
+| D37 | No monochrome/themed icon layer; the adaptive icon is the only launcher asset | Android 13 themed icons are optional and not requested | superseded by D45 | recommendation |
 | D38 | No extra loading spinner; the system splash covers launch and the page shows `Loading issues…` | The existing board already has an honest loading state | assumed | recommendation |
 | D39 | The CI fails if the tag version and APK versionName do not match | Prevents mislabeled release artifacts | assumed | recommendation |
 | D40 | The app declares only the `INTERNET` permission; no analytics, storage or media permissions | The wrapper needs nothing else | assumed | recommendation |
@@ -132,6 +132,7 @@ authentication, and packaging non-goals remain unchanged.
 | D42 | The wrapper has no authentication of its own; it relies on the LAN/tailnet reachability of the existing no-auth server | Matches the original security model | assumed | recommendation |
 | D43 | Release builds derive versionName and versionCode from the tag (`X.Y.Z` → `X*10000+Y*100+Z`); manual runs read `appVersion`/`appVersionCode` from `android/gradle.properties` | Makes the CI version check meaningful and prevents a stale versionCode update | amendment | recommendation |
 | D44 | Probe both docket hosts in parallel (`/healthz`, 2 s connect/read timeout) and load the first that answers; the page keeps a 10 s watchdog | The sequential LAN-first fallback took 10–20 s on Tailscale; the race makes a Tailscale-only launch about a second and offline detection about 2–4 s | amendment | user |
+| D45 | Icon replaced with the Old Persian "da" glyph (U+103AD) from Noto Sans Old Persian: black `#000000` launcher tile with a white glyph plus a monochrome layer, blue `#7daeec` in-app tile with a `#00284a` glyph, both normalized to Quill's 20/24-unit height and 2.6 scale | The user asked for a Quill-family mark built on the "da" sound; equal glyph height keeps the two launcher icons the same size side by side | decided | user |
 
 ## Architecture
 
@@ -210,13 +211,17 @@ fonts, dialogs and project picker are exactly the current web version.
 
 ### Visual identity
 
-- Adaptive icon: full-bleed `#7daeec` background, the dark `#00284a` list glyph
-  from `favicon.svg` centered inside the safe zone. Vector drawable, no PNGs.
-- Splash: black background with the adaptive icon (Android 12+ system splash);
+- Adaptive icon: full-bleed `#000000` background with the white Old Persian
+  "da" glyph (`U+103AD`, Noto Sans Old Persian) centered inside the safe zone,
+  mirrored by a white monochrome layer for Android 13+ themed icons. The glyph
+  uses the same 20/24-unit height and 2.6 scale as Quill's icon. Vector
+  drawables, no PNGs.
+- Splash: black background with the white glyph (Android 12+ system splash);
   older versions show the black window background.
-- Offline screen: black, the blue rounded-square docket mark, `Can't reach
-  docket` in system monospace, a muted hint to check Wi-Fi or Tailscale, and a
-  blue Retry button using `#7daeec` with `#00284a` text. No bundled fonts.
+- Offline screen: black, the blue rounded-square docket mark with the ink
+  glyph, `Can't reach docket` in system monospace, a muted hint to check Wi-Fi
+  or Tailscale, and a blue Retry button using `#7daeec` with `#00284a` text.
+  No bundled fonts.
 - Status bar and navigation bar: black with light icons.
 
 ### CI and release

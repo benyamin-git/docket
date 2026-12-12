@@ -9,6 +9,9 @@ write path.
 - 2026-12-11 — Focused direction approved: OLED only (`#000`), blue accent
   `#7daeec`, JetBrains Mono with Vazirmatn for Persian text. One `<dialog>`,
   a bottom sheet at `max-width: 640px`, a 56px floating add button.
+- 2026-12-12 — Icon: Old Persian "da" (𐎭) from Noto Sans Old Persian; black
+  launcher tile with white glyph and monochrome layer, blue in-app tile with
+  ink glyph, sharing Quill's 20/24-unit geometry.
 - Visual target: `docs/mockups/shots/`; approved decisions in
   `docs/mockups/decisions.md`.
 - Binding spec: `docs/superpowers/specs/2026-12-11-docket-design.md` (decision
