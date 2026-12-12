@@ -84,8 +84,11 @@ the same web UI
   pools, a bottom falloff and a vignette. No artwork, rules or images, and no
   colour of its own.
 - Toolbar is a glass panel with 10px block padding on mobile and 8px on
-  desktop, so the project control and switch breathe. The project menu stays
-  opaque and uses 8px padding.
+  desktop, so the project control and switch breathe. It is full-bleed to the
+  content gutters (edge-to-edge on phones, the content box on desktop), has
+  square sides, and sits flush at the top when sticky, so it reads as app
+  chrome rather than another card. The project menu stays opaque and uses 8px
+  padding.
 - Every card shows its numerical ID as `#id` at the leading edge of the footer
   in 12px tabular numerals, before the project chip.
 - Settled cards carry no top chip. They are recessed (darker tint, no lift),
