@@ -21,9 +21,9 @@ write path.
 - 2026-12-12 — Backdrop and header refinement: the field is now two slow
   grayscale light layers only (the dot texture was dropped), and the top bar is
   a glass surface over that field at 64px mobile / 72px desktop.
-- 2026-12-12 — Project surfaces: the project menu is glass (72% tint, 12px
-  blur) and card project chips use the tint-only glass recipe. Dialogs and
-  sheets stay opaque.
+- 2026-12-12 — Project surfaces: the project menu is glass (4.5% white tint,
+  12px blur), the project filter button and card project chips use the
+  tint-only glass recipe. Dialogs and sheets stay opaque.
 - Visual target: `docs/mockups/shots/`; approved decisions in
   `docs/mockups/decisions.md`.
 - Binding spec: `docs/superpowers/specs/2026-12-11-docket-design.md` (decision

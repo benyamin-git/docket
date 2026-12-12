@@ -80,7 +80,7 @@ the same web UI
   the 9px blur. Feed cards use a tint-only glass sub-card (14% tint, sheen, lit
   top edge, small lift, no per-card `backdrop-filter`) so long boards stay
   smooth. Dialogs and sheets stay opaque; the project menu is the one glass
-  overlay (72% tint, 12px blur, sheen, lit edge, lift).
+  overlay (4.5% white tint, 12px blur, sheen, lit edge, lift).
 - A slowly drifting, grayscale backdrop sits behind the shell: soft low-ink
   light pools, a bottom falloff and a vignette. No dots, artwork or colour of
   its own. The drift runs at 26s/40s, pauses when the tab is hidden, and
@@ -96,9 +96,11 @@ the same web UI
   toolbar over the board.
 - Every card shows its numerical ID as `#id` at the leading edge of the footer
   in 12px tabular numerals, before the project chip.
-- Card project chips are tint-only glass (16% tint, sheen, lit top edge,
+- Card project chips are tint-only glass (16% ink tint, sheen, lit top edge,
   `--glass-line` border), no per-chip blur, so they pick up the card tint under
-  them.
+  them. The toolbar's project filter button is the same recipe with a 4.5%
+  white tint and its own lit edge, so it reads as an inset control over the
+  glass toolbar.
 - Settled cards carry no top chip. They are recessed (darker tint, no lift),
   use muted text, add a footer divider, and end with a green check + "Settled"
   status chip before the edit action. Green is the completion status colour,
@@ -111,8 +113,9 @@ the same web UI
 - Feed cards drop per-card blur in favour of the tint tier; the glass effect
   comes from the lit edge, sheen and translucent tint over the backdrop.
 - Dialogs and sheets do not use glass, per the glass skill's contrast and
-  legibility budget. The project menu is the exception: a 72% tint with 12px
-  blur keeps its labels legible over cards while still reading as glass.
+  legibility budget. The project menu is the exception: a 4.5% white tint
+  with 12px blur keeps its labels legible over cards while still reading as
+  glass.
 - The glass backdrop never carries meaning; all state remains in text and
   icons, so the UI is unchanged without backdrop-filter support.
 - The top bar is taller than the house-style 48/64 shell, at the user's

@@ -42,7 +42,8 @@
   --glass-panel-sub: rgba(0, 0, 0, .14);
   --glass-recessed: rgba(0, 0, 0, .32);
   --glass-hover: rgba(22, 22, 22, .26);
-  --glass-menu: rgba(8, 8, 8, .72);
+  --glass-menu: rgba(255, 255, 255, .045);
+  --glass-control: rgba(255, 255, 255, .045);
   --glass-sheen: rgba(255, 255, 255, .03);
   --glass-edge: rgba(255, 255, 255, .07);
   --glass-line: #3a3a3a;
@@ -218,8 +219,10 @@ select.input {
   min-height: 48px; max-width: 100%;
   display: inline-flex; align-items: center; gap: 8px;
   padding: 0 10px 0 12px;
-  background: var(--surface-2); color: var(--on-surface);
-  border: 1px solid var(--outline-variant); border-radius: 8px;
+  background-color: var(--glass-control); color: var(--on-surface);
+  background-image: linear-gradient(160deg, var(--glass-sheen), rgba(255, 255, 255, 0) 52%);
+  border: 1px solid var(--glass-line); border-radius: 8px;
+  box-shadow: inset 0 1px 0 var(--glass-edge);
   font: 500 14px/20px "JetBrains Mono", monospace;
   cursor: pointer;
 }
