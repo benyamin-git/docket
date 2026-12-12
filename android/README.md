@@ -31,7 +31,7 @@ gh run download <run-id> -n docket-apk -D /tmp/docket-apk
 
 A manual run writes `docket-<version>-dev-android.apk` and reports the version as
 `<version>-dev`, using `appVersion` from `android/gradle.properties` (currently
-`0.1.2`). Android Gradle builds run in CI, not on the dev host by default; a
+`0.1.3`). Android Gradle builds run in CI, not on the dev host by default; a
 local build needs explicit approval.
 
 The workflow compiles `:app:assembleDebug`, copies the APK to the versioned
