@@ -62,9 +62,10 @@ write path.
   when editing one whose directory was removed.
 - Android: package `dev.benyamin.docket`, label `docket`, versionName and
   versionCode from the release tag (`vX.Y.Z`), or from `android/gradle.properties`
-  for manual runs. Probes `http://192.168.1.100:7413/` and
-  `http://100.66.26.83:7413/` in parallel and loads the first that answers,
-  then a native offline screen; the URLs are constants in `MainActivity`.
+  for manual runs. Probes the `LAN_URL` and `TAILNET_URL` constants in
+  `MainActivity` in parallel and loads the first that answers, then a native
+  offline screen; the same hosts are allowed for cleartext HTTP in
+  `network_security_config.xml`, so a fork changes both files.
 - `window.docketBack()` in `app/static/app.js` returns `true` when it closed the
   editor or project menu; the wrapper calls it from the back button.
 - `android/debug.keystore` is committed (alias `androiddebugkey`, store and key
@@ -92,6 +93,10 @@ versionName, versionCode and asset name from `vX.Y.Z`.
 Do not create real issues in automated tests; use a temporary `DOCKET_DB` and
 `DOCKET_DEV_ROOT`. Do not edit `data/docket.db` directly. `data/` and
 `.ai-state` are git-ignored.
+
+This repository is public under MIT (`LICENSE`); the bundled JetBrains Mono and
+Vazirmatn fonts are OFL 1.1 (`app/static/fonts/OFL.txt`). Never commit `data/`,
+`.ai-state`, secrets or any keystore other than the committed debug one.
 
 Before finishing work in this repo, rewrite `~/dev/docket/.ai-state` as one
 short line describing where work stopped.

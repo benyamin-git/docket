@@ -18,6 +18,20 @@ has a 10-second watchdog. If neither answers, a native "Can't reach docket"
 screen appears with Retry. Tailscale is only needed for the tailnet endpoint.
 Android back closes the editor, then the project menu, then exits.
 
+The two addresses belong to the author's server. To point a fork at another
+host:
+
+1. Change `LAN_URL` and `TAILNET_URL` in
+   `app/src/main/java/dev/benyamin/docket/MainActivity.java`.
+2. Add the same hostnames or IPs to
+   `app/src/main/res/xml/network_security_config.xml`, which allows cleartext
+   HTTP only for those domains.
+3. Optionally change `applicationId`/`namespace` in `app/build.gradle.kts`,
+   `app_name` in `res/values/strings.xml` and the version fields in
+   `gradle.properties`.
+
+Rebuild with the workflow below; no other source changes are needed.
+
 ## Build
 
 The APK is built by GitHub Actions. A manual run produces a development APK
@@ -65,21 +79,20 @@ release keystore and no signing secret.
 
 ## Install
 
-Open `https://github.com/benyamin-git/docket/releases` in Brave on the phone,
-sign in to GitHub (the repo is private), download the APK, allow Brave to
-install unknown apps, and install. Play Protect may warn about a debug build;
-allow the install.
+Open `https://github.com/benyamin-git/docket/releases` on the phone, download
+the APK, allow the browser to install unknown apps, and install. Play Protect
+may warn about a debug build; allow the install.
 
 ## Troubleshooting
 
-- **LAN does not load:** confirm the phone is on the home network and
+- **LAN does not load:** confirm the phone is on the same network and
   `http://192.168.1.100:7413/healthz` works from another device.
 - **Cleartext blocked:** `res/xml/network_security_config.xml` permits cleartext
   only for the two docket IPs. If the device still blocks them, set the
   `base-config` to `cleartextTrafficPermitted="true"` and re-release.
-- **IP changed:** update `LAN_URL` and `TAILNET_URL` in `MainActivity`, bump the
-  version and re-release.
-- **Tailnet fallback:** needs Tailscale on and the host's tailnet IP
-  `100.66.26.83` reachable. The board is not exposed to the public internet.
+- **IP changed:** update `LAN_URL` and `TAILNET_URL` in `MainActivity` and the
+  domains in `network_security_config.xml`, bump the version and re-release.
+- **Tailnet fallback:** needs Tailscale on and the configured tailnet address
+  reachable. The board is not exposed to the public internet.
 - **Back does not close the editor:** confirm `window.docketBack` exists in the
   served `app.js`; it is the only web change the wrapper needs.

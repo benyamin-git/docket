@@ -1,9 +1,10 @@
 # docket
 
 Docket is a single-user issue board for the small bugs, ideas and follow-ups
-that appear while working across projects in `~/dev`. It runs on the home
-server at `0.0.0.0:7413`, reachable from a laptop or phone on the LAN and
-tailnet.
+that appear while working across projects in one directory (default `~/dev`).
+By default it binds `0.0.0.0:7413`, reachable from a laptop or phone on the
+LAN or tailnet. It is built for one person on a private network; there is no
+authentication.
 
 Each issue has three data points: text, project and state (`open` or
 `settled`). The board shows open issues newest first; settled issues stay
@@ -14,7 +15,7 @@ agents read a project's issues with one `curl`.
 
 ### Desktop
 
-![Docket board on desktop in the OLED theme, showing issue cards with project chips and a floating add button](docs/mockups/shots/01-desktop-board.png)
+![Docket board on desktop in the OLED theme, showing issue cards with project chips and a floating add button](docs/mockups/shots/board/01-desktop-board-open.png)
 
 The screenshot is the approved mockup capture with sample data, not a live
 board.
@@ -27,6 +28,7 @@ session for the service. Runtime has no third-party Python packages.
 ### Live server
 
 ```bash
+git clone https://github.com/benyamin-git/docket.git ~/dev/docket
 cd ~/dev/docket
 uv sync
 scripts/live.sh
@@ -55,6 +57,25 @@ service to start at boot without a login. Logs:
 journalctl --user -u docket -f
 ```
 
+### Make it your own
+
+Docket is written for one private server. The host-specific pieces are few and
+local:
+
+| What | Where | Default |
+| --- | --- | --- |
+| Project root scanned | `DOCKET_DEV_ROOT` | `~/dev` |
+| SQLite database | `DOCKET_DB` | `data/docket.db` |
+| Bind address and port | `HOST` and `PORT` (or `LIVE_SERVER_PORT`; the systemd unit sets its own) | `0.0.0.0:7413` |
+| Android server URLs | `LAN_URL` and `TAILNET_URL` in `android/app/src/main/java/dev/benyamin/docket/MainActivity.java`, mirrored in `android/app/src/main/res/xml/network_security_config.xml` | the author's LAN and tailnet addresses |
+| Android package and label | `applicationId`/`namespace` in `android/app/build.gradle.kts`, `app_name` in `android/app/src/main/res/values/strings.xml` | `dev.benyamin.docket`, `docket` |
+| Installed agent skill | the server URL in `skill/SKILL.md` | `localhost:7413` |
+
+For a fork, pointing the Android app at another server means editing about half
+a dozen lines across those two files, then rebuilding through the workflow in
+[android/README.md](android/README.md). The dated design records under `docs/`
+keep the original addresses as written.
+
 ### Agent skill
 
 The repo copy is `skill/SKILL.md`; agents read the installed copy:
@@ -69,27 +90,27 @@ Providers → Refresh provider status), so the skill is listed. The skill reads
 one project's issues with
 `curl -s 'http://localhost:7413/api/issues?project=PROJECT&format=text'` and
 requires explicit user approval before settling, editing or deleting an issue.
-On another machine it uses `http://100.66.26.83:7413`.
+On another machine, replace `localhost` with the host's LAN or tailnet address.
 
 ## Android app
 
-The S25 FE can run docket as an installed app instead of a browser tab. It is a
-small Java wrapper around the system WebView, so it renders exactly this page
-and needs no server changes. Download the latest APK from
+Any Android phone can run docket as an installed app instead of a browser tab.
+It is a small Java wrapper around the system WebView, so it renders exactly this
+page and needs no server changes. Download the latest APK from
 [releases](https://github.com/benyamin-git/docket/releases).
 
-Assets are named `docket-vX.Y.Z-android.apk`; the first is
-`docket-v0.1.0-android.apk`. To install:
+Assets are named `docket-vX.Y.Z-android.apk`. To install:
 
-1. Open the release page in Brave on the phone and sign in to GitHub (the repo
-   is private).
+1. Open the release page on the phone.
 2. Download the APK.
-3. Allow Brave to install unknown apps when prompted, then install.
+3. Allow the browser to install unknown apps when prompted, then install.
 
-At launch it probes both `http://192.168.1.100:7413/` (LAN) and
-`http://100.66.26.83:7413/` (tailnet) in parallel and loads the first that
-answers. A native "Can't reach docket" screen with Retry appears when neither
-answers. Tailscale is not needed at home. See
+At launch the wrapper probes two server URLs in parallel and loads the first
+that answers: `http://192.168.1.100:7413/` (the author's LAN) and
+`http://100.66.26.83:7413/` (the author's tailnet). A native "Can't reach
+docket" screen with Retry appears when neither answers. For another server,
+change those two constants in `MainActivity.java` and allow the same hosts in
+`network_security_config.xml`; see
 [android/README.md](android/README.md) for build and release details.
 
 ## API
@@ -136,20 +157,20 @@ id	state	age	project	text
 
 ## Data and limits
 
-The database is `~/dev/docket/data/docket.db` (git-ignored, WAL mode). It is
-the only state; there are no backups, and deleting it removes every issue.
-The HTTP API is the only supported write path.
+The database is `data/docket.db` in the repo by default (git-ignored, WAL
+mode); set `DOCKET_DB` to put it elsewhere. It is the only state; there are no
+backups, and deleting it removes every issue. The HTTP API is the only
+supported write path.
 
 There is no authentication. Anyone who can reach port 7413 on the LAN or
 tailnet can read and change issues; do not expose it to the public internet.
-Projects are the immediate directories under `~/dev`, hidden directories are
-excluded, and issue text is limited to 5,000 characters. Comments, labels,
-priorities, attachments, search and notifications are out of scope.
+Projects are the immediate directories under `DOCKET_DEV_ROOT` (default
+`~/dev`), hidden directories are excluded, and issue text is limited to 5,000
+characters. Comments, labels, priorities, attachments, search and notifications
+are out of scope.
 
-Port 7413 is registered as `docket: 7413` in
-`/srv/stacks/dashboard/html/config.yaml`, so the dashboard links to
-`http://192.168.1.100:7413` on the LAN and `http://100.66.26.83:7413` on the
-tailnet.
+The defaults described above are the author's setup. The
+[Make it your own](#make-it-your-own) table lists every host-specific value.
 
 ## Tests
 
@@ -168,3 +189,9 @@ uses temporary databases and project roots.
 - [Android design spec](docs/superpowers/specs/2026-12-11-docket-android-design.md)
 - [Android implementation plan](docs/superpowers/plans/2026-12-11-docket-android.md)
 - [Mockup decisions](docs/mockups/decisions.md)
+
+## License
+
+MIT, see [LICENSE](LICENSE). The bundled JetBrains Mono and Vazirmatn fonts
+are under the SIL Open Font License 1.1; see
+[app/static/fonts/OFL.txt](app/static/fonts/OFL.txt).
