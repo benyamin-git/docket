@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <div class="backdrop" aria-hidden="true"></div>
   <h1 class="visually-hidden">docket issues</h1>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -137,19 +138,20 @@
 
   <template id="card-template">
     <article class="card">
-      <div class="card-head" hidden>
-        <span class="chip chip-settled">
-          <svg width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>
-          Settled
-        </span>
-      </div>
       <p class="card-text" dir="auto"></p>
       <footer class="card-foot">
+        <span class="issue-id"></span>
         <span class="chip chip-project"><span class="label"></span></span>
         <time class="t-micro muted time"></time>
-        <button class="icon-btn" type="button" aria-label="Edit issue">
-          <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
-        </button>
+        <span class="card-trail">
+          <span class="chip chip-settled">
+            <svg width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>
+            Settled
+          </span>
+          <button class="icon-btn" type="button" aria-label="Edit issue">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"/></svg>
+          </button>
+        </span>
       </footer>
     </article>
   </template>

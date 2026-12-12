@@ -12,6 +12,12 @@ write path.
 - 2026-12-12 — Icon: Old Persian "da" (𐎭) from Noto Sans Old Persian; black
   launcher tile with white glyph and monochrome layer, blue in-app tile with
   ink glyph, sharing Quill's 20/24-unit geometry.
+- 2026-12-12 — Glass pass approved: glass permanently on (no toggle or extra
+  themes), one blur tier on header/toolbar/empty panel, tint-only glass cards,
+  opaque menus/dialogs/sheets, quiet grayscale backdrop. Settled cards are
+  recessed with muted text, a footer divider and a trailing check + "Settled"
+  chip; every card footer leads with its `#id`. Shots in
+  `docs/mockups/shots/glass/`; decisions in `docs/mockups/decisions.md`.
 - Visual target: `docs/mockups/shots/`; approved decisions in
   `docs/mockups/decisions.md`.
 - Binding spec: `docs/superpowers/specs/2026-12-11-docket-design.md` (decision

@@ -135,10 +135,8 @@ function renderBoard() {
   for (const issue of state.issues) {
     const card = els.template.content.firstElementChild.cloneNode(true);
     card.dataset.id = String(issue.id);
-    if (issue.state === "settled") {
-      card.classList.add("is-settled");
-      card.querySelector(".card-head").hidden = false;
-    }
+    if (issue.state === "settled") card.classList.add("is-settled");
+    card.querySelector(".issue-id").textContent = `#${issue.id}`;
     card.querySelector(".card-text").textContent = issue.text;
     card.querySelector(".chip-project .label").textContent = issue.project;
     const time = card.querySelector(".time");

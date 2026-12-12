@@ -48,3 +48,59 @@
 - No card-level settle control, per the agent-driven settle flow.
 - The FAB is a component outside the reference's control table; it is built
   from the primary fill, 56px, no shadow, with a visible focus ring.
+
+---
+
+# Glass, settled cards and issue IDs — decisions
+
+**Approved:** 2026-12-12
+**Style direction:** Focused — OLED only, blue accent, JetBrains Mono + Vazirmatn
+**Coverage:** desktop 1440×900 and mobile 390×844; the Android wrapper renders
+the same web UI
+**Screens:**
+
+- 01 desktop board — settled hidden, IDs on open cards
+- 02 desktop board — settled visible, mixed open/settled
+- 03 desktop settled detail — settled-only view
+- 04 desktop project menu — opaque over glass
+- 05 desktop new issue dialog — opaque over glass
+- 06 desktop empty state — glass status panel
+- 07 mobile board — mixed states
+- 08 mobile edit sheet — opaque sheet over glass
+
+**Shots:** `docs/mockups/shots/glass/01-desktop-board-open.png` …
+`08-mobile-edit-sheet.png`
+**Companion:** `docs/mockups/glass.html`
+
+## Approved UI decisions
+
+- Glass is permanent. There is no glass toggle, no theme switch and no extra
+  themes; the existing Show settled switch is a filter, not a display mode.
+- One blur tier: the app header, sticky toolbar and empty/status panel carry
+  the 9px blur. Feed cards use a tint-only glass sub-card (sheen, lit top edge,
+  small lift, no per-card `backdrop-filter`) so long boards stay smooth.
+  Menus, dialogs and sheets stay opaque.
+- A static, grayscale quiet-field backdrop sits behind the shell: two soft
+  pools, a bottom falloff and a vignette. No artwork, rules or images, and no
+  colour of its own.
+- Toolbar is a glass panel with 10px block padding on mobile and 8px on
+  desktop, so the project control and switch breathe. The project menu stays
+  opaque and uses 8px padding.
+- Every card shows its numerical ID as `#id` at the leading edge of the footer
+  in 12px tabular numerals, before the project chip.
+- Settled cards carry no top chip. They are recessed (darker tint, no lift),
+  use muted text, add a footer divider, and end with a green check + "Settled"
+  status chip before the edit action. Green is the completion status colour,
+  not a second accent.
+- Card footer order: issue ID, project chip, relative time, then the trailing
+  status and edit action. Footers wrap rather than truncate the status.
+
+## Departures
+
+- Feed cards drop per-card blur in favour of the tint tier; the glass effect
+  comes from the lit edge, sheen and translucent tint over the backdrop.
+- Navigation surfaces (menu, dialog, sheet) do not use glass, per the glass
+  skill's contrast and legibility budget.
+- The glass backdrop never carries meaning; all state remains in text and
+  icons, so the UI is unchanged without backdrop-filter support.
+

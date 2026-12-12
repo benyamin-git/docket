@@ -4,7 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const out = path.join(root, "shots");
+const file = process.env.MOCKUP || "mockups.html";
+const out = path.join(root, process.env.SHOTS || "shots");
 fs.mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
@@ -14,7 +15,7 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 
-await page.goto(`file://${path.join(root, "mockups.html")}`, { waitUntil: "load" });
+await page.goto(`file://${path.join(root, file)}`, { waitUntil: "load" });
 await page.evaluate(() => document.fonts.ready);
 
 // Freeze animations and transitions so captures are deterministic.
@@ -39,7 +40,7 @@ const screens = await page.locator("[data-screen]").evaluateAll((els) =>
 );
 
 if (screens.length === 0) {
-  throw new Error("No [data-screen] elements found in mockups.html");
+  throw new Error(`No [data-screen] elements found in ${file}`);
 }
 
 const generated = [];
