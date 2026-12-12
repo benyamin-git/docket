@@ -38,12 +38,12 @@
   --on-loss: #2a0000;
   --scrim: rgba(0, 0, 0, .68);
   --glass-panel: rgba(6, 6, 6, .14);
-  --glass-panel-sub: rgba(0, 0, 0, .10);
+  --glass-panel-sub: rgba(0, 0, 0, .14);
   --glass-recessed: rgba(0, 0, 0, .32);
   --glass-hover: rgba(22, 22, 22, .26);
   --glass-sheen: rgba(255, 255, 255, .03);
   --glass-edge: rgba(255, 255, 255, .07);
-  --glass-line: #323232;
+  --glass-line: #3a3a3a;
   --glass-lift: 0 14px 36px rgba(0, 0, 0, .22);
   --glass-lift-sm: 0 2px 10px rgba(0, 0, 0, .12);
   --glass-blur: 9px;
@@ -78,23 +78,54 @@ body {
 .t-heading { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.02em; }
 .muted { color: var(--text-2); }
 
-/* ---------- quiet field backdrop ---------- */
+/* ---------- quiet field backdrop: two slow, low-ink drifts ---------- */
 .backdrop {
   position: fixed; inset: 0; z-index: 0;
+  overflow: hidden;
   pointer-events: none;
+  background: linear-gradient(180deg, #0a0a0a 0%, #050505 55%, #000000 100%);
+}
+.backdrop::before,
+.backdrop span {
+  position: absolute; inset: -22%;
+  pointer-events: none;
+}
+.backdrop::before {
+  content: "";
   background:
-    radial-gradient(88% 56% at 78% -8%, rgba(255, 255, 255, .105), transparent 60%),
-    radial-gradient(58% 46% at 4% 48%, rgba(255, 255, 255, .050), transparent 68%),
-    radial-gradient(78% 58% at 54% 116%, rgba(255, 255, 255, .036), transparent 70%),
-    linear-gradient(180deg, #080808 0%, #030303 38%, #000000 72%);
+    radial-gradient(55% 42% at 58% 38%, rgba(255, 255, 255, .17), transparent 68%),
+    radial-gradient(30% 26% at 84% 10%, rgba(255, 255, 255, .08), transparent 64%);
+  animation: backdrop-drift-a 26s ease-in-out infinite alternate;
+}
+.backdrop span {
+  background:
+    radial-gradient(48% 40% at 18% 82%, rgba(255, 255, 255, .07), transparent 66%),
+    radial-gradient(26% 22% at 8% 24%, rgba(255, 255, 255, .04), transparent 68%),
+    radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1.5px);
+  background-size: auto, auto, 22px 22px;
+  animation: backdrop-drift-b 40s ease-in-out infinite alternate;
 }
 .backdrop::after {
   content: "";
   position: absolute; inset: 0;
   background:
-    radial-gradient(118% 92% at 60% 0%, transparent 38%, rgba(0, 0, 0, .56) 100%),
-    linear-gradient(180deg, transparent 64%, rgba(0, 0, 0, .42) 100%);
+    radial-gradient(118% 92% at 60% 0%, transparent 42%, rgba(0, 0, 0, .50) 100%),
+    linear-gradient(180deg, transparent 66%, rgba(0, 0, 0, .36) 100%);
 }
+@keyframes backdrop-drift-a {
+  from { transform: translate3d(-6%, -4%, 0) scale(1.02) rotate(-1.5deg); }
+  to { transform: translate3d(6%, 5%, 0) scale(1.1) rotate(1.5deg); }
+}
+@keyframes backdrop-drift-b {
+  from { transform: translate3d(5%, 4%, 0) scale(1.08); }
+  to { transform: translate3d(-5%, -4%, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop::before,
+  .backdrop span { animation: none; }
+}
+.is-hidden .backdrop::before,
+.is-hidden .backdrop span { animation-play-state: paused; }
 
 /* ---------- shell ---------- */
 .app-head {
